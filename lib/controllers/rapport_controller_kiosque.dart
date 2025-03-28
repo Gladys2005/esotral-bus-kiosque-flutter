@@ -88,32 +88,36 @@ class RapportControllerKiosque extends GetxController{
         .map((e) => MissionKiosque.fromJson(e as Map<String, dynamic>))
         .toList();
 
-    lastMission.value = missionKs.last;
+    lastMission.value = missionKs.first;
     hasRapport(true);
 
     getRapportMissionEspece(
       missionDetailId: "",
       courseId: "",
       agentId: storage.read("bt_user_id"),
-      missionKiosqueDetailId: lastMission.value.missionKiosqueId!,
+      missionKiosqueDetailId: lastMission.value.id!,
     ).then((value) {
+      log("${storage.read("bt_user_id")} ${lastMission.value.id}");
       recapKiosqueEspece.value = value;
+      log("Recap kiosque espece: ${recapKiosqueEspece.value.toJson()}");
     });
 
     getInfoVenteTicket(
       missionDetailId: "",
       courseId: "",
       agentId: storage.read("bt_user_id"),
-      missionKiosqueDetailId: lastMission.value.missionKiosqueId!,
+      missionKiosqueDetailId: lastMission.value.id!,
     ).then((value) {
       infoVenteTicket.value = value;
+      log("Info vente ticket: ${infoVenteTicket.value.toJson()}");
     });
 
     getNbrePucesLiees(
       kiosquierId: storage.read("bt_user_id"),
-      missionKiosqueDetailId: lastMission.value.missionKiosqueId!,
+      missionKiosqueDetailId: lastMission.value.id!,
     ).then((value) {
       nbrePucesLiees.value = value;
+      log("Nombre de puces liées: $value");
     });
 } else {
     hasRapport(false);
@@ -170,7 +174,7 @@ class RapportControllerKiosque extends GetxController{
     required String agentId,
     required String missionKiosqueDetailId
   }) async {
-    final baseUri = Uri.parse(Urls.getInfoByVenteTicketKiosque);
+    final baseUri = Uri.parse(Urls.getInfoByVenteTicketBus); // c'est fait expres
 
     final uri = baseUri.replace(
       queryParameters: {

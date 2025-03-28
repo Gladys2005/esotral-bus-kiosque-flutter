@@ -31,6 +31,8 @@ class _QRScanScreenState extends State<QRScanScreen> {
 
   String? _lastScannedCode;
   String? _lastScannedTag;
+  bool _isDialogOpen = false;
+
 
   bool _isRunning = true; // Contrôle pour arrêter la boucle NFC
 
@@ -219,7 +221,12 @@ class _QRScanScreenState extends State<QRScanScreen> {
 
     // Évite la répétition du dernier scan
     if (scanData.code == _lastScannedCode) {
+      if (_isDialogOpen) return;
+
+      _isDialogOpen = true;
       bool rescan = await _askUserForRescan();
+      _isDialogOpen = false;
+
       if (!rescan) return;
     }
 

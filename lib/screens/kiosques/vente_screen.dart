@@ -11,6 +11,7 @@ import 'package:flutter_nfc_kit/flutter_nfc_kit.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:qr_code_scanner_plus/qr_code_scanner_plus.dart';
 
 class VenteKiosqueScreen extends StatefulWidget {
   const VenteKiosqueScreen({super.key});
@@ -25,7 +26,10 @@ class _VenteKiosqueScreenState extends State<VenteKiosqueScreen> {
   final StreamController<String> _nfcStreamController =
       StreamController<String>.broadcast();
   final storage = GetStorage();
-
+  final qrKey = GlobalKey(debugLabel: 'QR');
+  QRViewController? qrController;
+   bool useQRScanner = false;
+  bool isCameraPaused = false;
   bool _isRunning = true; 
 
   @override
@@ -37,7 +41,7 @@ class _VenteKiosqueScreenState extends State<VenteKiosqueScreen> {
 
   @override
   void dispose() {
-    _isRunning = false; // Arrêter la boucle NFC
+    _isRunning = false;
     _nfcStreamController.close(); // Fermer le xstream pour éviter les fuites
     super.dispose();
   }
@@ -287,6 +291,21 @@ class _VenteKiosqueScreenState extends State<VenteKiosqueScreen> {
                   }),
                   const SizedBox(height: 10),
 
+                  Switch(
+                    value: venteController.useScan.value,
+                    activeColor: Colors.red,
+                    onChanged: (bool value) {
+                      venteController.useScan.value = value;
+                    },
+                  ),
+
+                  Obx(() {
+                    if(venteController.useScan.value){
+                      return _buildQRScanner();
+                    }
+                    return Container();
+                  }),
+
                   // Buttons
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -359,6 +378,44 @@ class _VenteKiosqueScreenState extends State<VenteKiosqueScreen> {
         );
       }),
     );
+  }
+
+  Widget _buildQRScanner() {
+    return SizedBox(
+      width: MediaQuery.of(context).size.width,
+      height: 300,
+      child: GestureDetector(
+        onTap: () => setState(() => isCameraPaused = false),
+        child: Stack(
+          children: [
+            QRView(key: qrKey, onQRViewCreated: _onQRViewCreated),
+            if (isCameraPaused)
+              const Center(
+                  child: Text("Toucher pour reprendre",
+                      style: TextStyle(color: Colors.white))),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _onQRViewCreated(QRViewController qrController) {
+    this.qrController = qrController;
+    qrController.scannedDataStream.listen((scanData) {
+      if (scanData.code != null) {
+        if (!mounted) return;
+        setState(() => isCameraPaused = true);
+        
+        // Vérifier si le code QR correspond à une puce déjà connue
+        if (venteController.tagId.value == scanData.code) {
+          Fluttertoast.showToast(msg: "Puce déjà scannée !");
+          return;
+        }
+
+        Fluttertoast.showToast(msg: "QR Code détecté : ${scanData.code}");
+        dashController.checkUserDetailsByQr(scanData.code!);
+      }
+    });
   }
 
 

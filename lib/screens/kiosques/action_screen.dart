@@ -193,6 +193,13 @@ class _ActionScreenKiosqueState extends State<ActionScreenKiosque> {
         ),
         const SizedBox(height: 15),
         _buildActionButton(
+          label: "Historique des ventes",
+          onPressed: () {
+            Get.to(ListeVenteKiosqueScreen());
+          },
+        ),
+        const SizedBox(height: 15),
+        _buildActionButton(
           label: "Finir la mission",
           onPressed: () => _showEndMissionDialog(context, controller),
           color: Colors.red,
@@ -250,13 +257,13 @@ class _ActionScreenKiosqueState extends State<ActionScreenKiosque> {
   }
     Widget _buildDrawer(BuildContext context) {
     return Drawer(
-      child: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          Obx(() {
-            final userName = "${controller.nom.value} ${controller.prenoms.value}".trim();
-            final email = controller.login.value;
-            return UserAccountsDrawerHeader(
+      child: Obx(() {
+        final userName = "${controller.nom.value} ${controller.prenoms.value}".trim();
+        final email = controller.login.value;
+        return ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            UserAccountsDrawerHeader(
               accountName: Text(userName.isNotEmpty ? userName : "Nom Utilisateur"),
               accountEmail: Text(email.isNotEmpty ? email : "Email inconnu"),
               currentAccountPicture: CircleAvatar(
@@ -269,36 +276,36 @@ class _ActionScreenKiosqueState extends State<ActionScreenKiosque> {
               decoration: const BoxDecoration(
                 color: Coloors.primaryColor,
               ),
-            );
-          }),
-          _buildDrawerItem(
-            icon: Icons.lock,
-            title: 'Changer mon mot de passe',
-            onTap: () => Get.to(ChangePasswordScreen()),
-          ),
-          _buildDrawerItem(
-            icon: Icons.edit,
-            title: 'Changer l\'étiquette de la douchette',
-            onTap: () => Get.to(const ChangeEtiquetteScreen()),
-          ),
-          _buildDrawerItem(
-            icon: Icons.report,
-            title: 'Rapport dernière mission',
-            onTap: () => Get.to(RapportMissionKiosque()),
-          ),
-          _buildDrawerItem(
-            icon: Icons.report,
-            title: 'Historique des ventes',
-            onTap: () => Get.to(ListeVenteKiosqueScreen()),
-          ),
-          const Divider(),
-          _buildDrawerItem(
-            icon: Icons.logout,
-            title: 'Déconnexion',
-            onTap: () => _showLogoutConfirmationDialog(context),
-          ),
-        ],
-      ),
+            ),
+            _buildDrawerItem(
+              icon: Icons.lock,
+              title: 'Changer mon mot de passe',
+              onTap: () => Get.to(ChangePasswordScreen()),
+            ),
+            _buildDrawerItem(
+              icon: Icons.edit,
+              title: 'Changer l\'étiquette de la douchette',
+              onTap: () => Get.to(const ChangeEtiquetteScreen()),
+            ),
+            _buildDrawerItem(
+              icon: Icons.report,
+              title: 'Rapport dernière mission',
+              onTap: () => Get.to(RapportMissionKiosque()),
+            ),
+            _buildDrawerItem(
+              icon: Icons.report,
+              title: 'Historique des ventes',
+              onTap: () => Get.to(ListeVenteKiosqueScreen()),
+            ),
+            const Divider(),
+            _buildDrawerItem(
+              icon: Icons.logout,
+              title: 'Déconnexion',
+              onTap: () => _showLogoutConfirmationDialog(context),
+            ),
+          ],
+        );
+      }),
     );
   }
 

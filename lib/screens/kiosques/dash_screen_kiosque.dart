@@ -30,55 +30,58 @@ class _DashScreenKiosqueState extends State<DashScreenKiosque> {
 
   /// 🔹 Menu latéral (Drawer)
   Widget _buildDrawer(BuildContext context) => Drawer(
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            Obx(() {
-              final userName = "${controller.nom.value} ${controller.prenoms.value}".trim();
-              final email = controller.login.value;
-
-              return UserAccountsDrawerHeader(
-                accountName: Text(userName.isNotEmpty ? userName : "Nom Utilisateur"),
-                accountEmail: Text(email.isNotEmpty ? email : "Email inconnu"),
-                currentAccountPicture: CircleAvatar(
-                  backgroundColor: Colors.white,
-                  child: Text(
-                    userName.isNotEmpty ? userName[0] : "N",
-                    style:  const TextStyle(fontSize: 40),
+        child: Obx(() {
+            return ListView(
+              padding: EdgeInsets.zero,
+              children: [
+                Obx(() {
+                  final userName = "${controller.nom.value} ${controller.prenoms.value}".trim();
+                  final email = controller.login.value;
+            
+                  return UserAccountsDrawerHeader(
+                    accountName: Text(userName.isNotEmpty ? userName : "Nom Utilisateur"),
+                    accountEmail: Text(email.isNotEmpty ? email : "Email inconnu"),
+                    currentAccountPicture: CircleAvatar(
+                      backgroundColor: Colors.white,
+                      child: Text(
+                        userName.isNotEmpty ? userName[0] : "N",
+                        style:  const TextStyle(fontSize: 40),
+                      ),
+                    ),
+                    decoration:  const BoxDecoration(
+                      color: Coloors.primaryColor,
+                    ),
+                  );
+                }),
+            
+                _buildDrawerItem(
+                  icon: Icons.edit,
+                  title: 'Changer l\'étiquette de la douchette',
+                  onTap: () => Get.to(const ChangeEtiquetteScreen()),
+                ),
+            
+                if (controller.firstMissionData.value == null && controller.hasRapport.value)
+                  _buildDrawerItem(
+                    icon: Icons.report,
+                    title: 'Rapport dernière mission',
+                    onTap: () => Get.to(RapportMissionKiosque()),
                   ),
+            
+                if (controller.firstMissionData.value?.hrDeb != null && controller.firstMissionData.value?.hrFin != null)
+                  _buildDrawerItem(
+                    icon: Icons.history,
+                    title: 'Historique des ventes',
+                    onTap: () => Get.to(ListeVenteKiosqueScreen()),
+                  ),
+            
+                _buildDrawerItem(
+                  icon: Icons.logout,
+                  title: 'Déconnexion',
+                  onTap: () => _showLogoutConfirmationDialog(context),
                 ),
-                decoration:  const BoxDecoration(
-                  color: Coloors.primaryColor,
-                ),
-              );
-            }),
-
-            _buildDrawerItem(
-              icon: Icons.edit,
-              title: 'Changer l\'étiquette de la douchette',
-              onTap: () => Get.to(const ChangeEtiquetteScreen()),
-            ),
-
-            if (controller.firstMissionData.value == null && controller.hasRapport.value)
-              _buildDrawerItem(
-                icon: Icons.report,
-                title: 'Rapport dernière mission',
-                onTap: () => Get.to(RapportMissionKiosque()),
-              ),
-
-            if (controller.firstMissionData.value?.hrDeb != null && controller.firstMissionData.value?.hrFin != null)
-              _buildDrawerItem(
-                icon: Icons.history,
-                title: 'Historique des ventes',
-                onTap: () => Get.to(ListeVenteKiosqueScreen()),
-              ),
-
-            _buildDrawerItem(
-              icon: Icons.logout,
-              title: 'Déconnexion',
-              onTap: () => _showLogoutConfirmationDialog(context),
-            ),
-          ],
+              ],
+            );
+          }
         ),
       );
 

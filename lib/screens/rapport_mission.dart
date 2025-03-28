@@ -174,10 +174,9 @@ class RapportMissionScreen extends StatelessWidget {
       ],
     );
   }
-
-  
-
 }
+
+
 
 
 class _DetailItem extends StatelessWidget {

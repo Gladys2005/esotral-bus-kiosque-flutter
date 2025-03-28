@@ -35,6 +35,8 @@ class VenteKiosqueController extends GetxController {
   var client = Client().obs;
   var isGetClientData = false.obs;
 
+  var useScan = false.obs;
+
   @override
   void onInit() {
     super.onInit();

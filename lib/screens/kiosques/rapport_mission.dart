@@ -84,9 +84,7 @@ class RapportMissionKiosque extends StatelessWidget {
           _DetailItem(
               title: "Total Mt Ticket Num.",
               value: recapBusEspece.value.totalMontantTicketNum ?? ""),
-          _DetailItem(
-              title: "Total Mt Paiement Fraude.",
-              value: recapBusEspece.value.totalMontantPaiementFraude ?? ""),
+          
           _DetailItem(
               title: "Nb Ticket Imp Espece",
               value: infoVenteTicket.value.nbTicketImpEspece ?? ""),
@@ -102,6 +100,10 @@ class RapportMissionKiosque extends StatelessWidget {
           _DetailItem(
               title: "Nb Puces liées",
               value: controller.nbrePucesLiees.toString()),
+          
+          _DetailItem(
+              title: "Montants espèces",
+              value: (int.parse(recapBusEspece.value.totalMontantTicketNum?? "0") + int.parse(recapBusEspece.value.totalMontantTicketImp?? "0") + int.parse(recapBusEspece.value.totalMontantPaiementFraude?? "0")).toString()),
         ],
       );
   }

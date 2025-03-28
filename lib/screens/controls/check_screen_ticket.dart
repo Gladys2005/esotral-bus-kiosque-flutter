@@ -162,29 +162,32 @@ class _CheckScreenState extends State<CheckScreen> {
   }
 
   Widget _buildCounters() {
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
+    return Obx(() {
+        return Column(
           children: [
-            _buildCounter('Tickets Imp. Controlés',
-                controlController.nbTicketImpControles.value),
-            _buildCounter('Tickets Num. Controlés',
-                controlController.nbTicketNumControles.value),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _buildCounter('Tickets Imp. Controlés',
+                    controlController.nbTicketImpControles.value),
+                _buildCounter('Tickets Num. Controlés',
+                    controlController.nbTicketNumControles.value),
+              ],
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _buildCounter(
+                    'Fraudes Imp.', controlController.nbTicketImpFraude.value,
+                    color: Colors.red),
+                _buildCounter(
+                    'Fraudes Num.', controlController.nbTicketNumFraude.value,
+                    color: Colors.red),
+              ],
+            ),
           ],
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            _buildCounter(
-                'Fraudes Imp.', controlController.nbTicketImpFraude.value,
-                color: Colors.red),
-            _buildCounter(
-                'Fraudes Num.', controlController.nbTicketNumFraude.value,
-                color: Colors.red),
-          ],
-        ),
-      ],
+        );
+      }
     );
   }
 

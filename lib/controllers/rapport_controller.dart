@@ -71,22 +71,22 @@ class RapportController extends GetxController {
           hasRapport(true);
           final courseResponse = await _makeHttpRequest(
             url: Urls.gettodaylistcourses,
-            queryParameters: {"mission_detail_id": lastMission.value.missionBusId},
+            queryParameters: {"mission_detail_id": lastMission.value.id},
           );
 
           if (courseResponse != null && courseResponse['Data'] is List && courseResponse['Data'].isNotEmpty) {
             courses.value = courseResponse['Data'].map((e) => Course.fromJson(e)).toList();
             requestStatus.value = 'Courses récupérées avec succès.';
 
-            getRapportMissionEspece(missionDetailId: lastMission.value.missionBusId!, courseId: "", agentId: storage.read("user_id"), missionKiosqueDetailId: "").then((value){
+            getRapportMissionEspece(missionDetailId: lastMission.value.id!, courseId: "", agentId: storage.read("user_id"), missionKiosqueDetailId: "").then((value){
               recapBusEspece.value = value;
             });
             
-            getInfoVenteTicket(missionDetailId: lastMission.value.missionBusId!, courseId: "", agentId: storage.read("user_id"), missionKiosqueDetailId: "").then((value){
+            getInfoVenteTicket(missionDetailId: lastMission.value.id!, courseId: "", agentId: storage.read("user_id"), missionKiosqueDetailId: "").then((value){
               infoVenteTicket.value = value;
             });
             for(var i in courses){
-             getTicketInfoByCourse(courseId: i.id.toString(), missionDetailId: lastMission.value.missionBusId!).then((value){
+             getTicketInfoByCourse(courseId: i.id.toString(), missionDetailId: lastMission.value.id!).then((value){
             recapBus.add(value);
 
             });

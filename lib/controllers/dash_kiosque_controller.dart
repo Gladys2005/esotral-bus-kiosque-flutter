@@ -143,7 +143,7 @@ class DashKiosqueController extends GetxController {
           requestStatus.value = 'Aucune donnée valide pour la mission.';
         }
 
-        log(firstMissionData.value!.toJson().toString());
+        // log(firstMissionData.value!.toJson().toString());
         update(); // Mise à jour forcée de l'état
       },
     );
