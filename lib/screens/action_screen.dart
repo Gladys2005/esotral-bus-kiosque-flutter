@@ -29,11 +29,11 @@ class ActionScreen extends StatelessWidget {
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator());
         }
-
+/*
         if (!controller.isAuthorized.value) {
           return _buildUnauthorizedView();
         }
-
+*/
         if (controller.bus.value == null || controller.firstMissionData.value == null) {
           return _buildNoDataView(controller);
         }
@@ -49,7 +49,7 @@ class ActionScreen extends StatelessWidget {
               const SizedBox(height: 15),
               _buildCourseDetails(controller),
               const SizedBox(height: 15),
-              _buildActionButtons(context, controller),
+              _buildActionButtons(context, controller)
             ],
           ),
         );
@@ -278,6 +278,10 @@ class ActionScreen extends StatelessWidget {
   }
 
   Widget _buildActionButtons(BuildContext context, DashController controller) {
+
+    if (!controller.isAuthorized.value) {
+      return _buildUnauthorizedView();
+    }
     return Column(
       children: [
         _buildActionButton(
