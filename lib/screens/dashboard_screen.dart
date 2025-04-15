@@ -23,16 +23,6 @@ class DashboardScreen extends StatelessWidget {
         appBar: _buildAppBar(),
         drawer: _buildDrawer(context),
         body: Obx(() {
-          if (!controller.isAuthorized.value) {
-            return const Center(
-              child: Text(
-                "Vous n'êtes pas autorisé à avoir accès à cette mission.",
-                style: TextStyle(fontSize: 18, color: Colors.red),
-                textAlign: TextAlign.center,
-              ),
-            );
-          }
-
           if (controller.isLoading.value) {
             return const Center(child: CircularProgressIndicator());
           }
@@ -103,6 +93,7 @@ class DashboardScreen extends StatelessWidget {
                 _buildKilometerInput(),
                 const SizedBox(height: 15),
                 _buildStartButton(context),
+                _buildNotAuthorized(),
               ],
             ),
           );
@@ -300,10 +291,26 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildNotAuthorized(){
+    if (controller.isAuthorized.value == false) {
+      return const Center(
+        child: Text(
+          "Vous n'êtes pas autorisé à avoir accès à cette mission.",
+          style: TextStyle(fontSize: 18, color: Colors.red),
+          textAlign: TextAlign.center,
+        ),
+      );
+    }
+    return Container();
+  }
+
   Widget _buildStartButton(BuildContext context) {
     if (controller.course.value == null) {
-        return Container();
-      }
+      return Container();
+    }
+    if (!controller.isAuthorized.value) {
+      return Container();
+    }
     return SizedBox(
       height: 45,
       width: double.infinity,

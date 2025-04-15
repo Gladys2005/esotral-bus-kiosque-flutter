@@ -49,7 +49,7 @@ class DashController extends GetxController {
       participants.value?.idControleur,
       participants.value?.idBilletiste,
     ];
-
+    log("PARTICIPANTS ::: " + participantIds.toString());
     isAuthorized.value = participantIds.contains(userId);
   }
 
@@ -159,6 +159,7 @@ class DashController extends GetxController {
         } else {
           requestStatus.value = 'Aucune donnée valide pour les participants.';
         }
+        checkAuthorization();
         log(requestStatus.value);
       },
     );
