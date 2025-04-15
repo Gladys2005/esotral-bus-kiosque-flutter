@@ -6,9 +6,14 @@ import 'package:esotralticket/models/course.dart';
 import 'package:esotralticket/models/mission.dart';
 import 'package:esotralticket/models/participant.dart';
 import 'package:esotralticket/models/rapportMission.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:intl/intl.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
 
 class RapportController extends GetxController {
   var isLoading = false.obs;
@@ -241,5 +246,231 @@ class RapportController extends GetxController {
       throw Exception('Failed to load ticket info');
     }
   }
+
+  Future<void> imprimerRapport() async {
+  isLoading(true);
+  try {
+    final doc = pw.Document();
+    final logo = await networkImage('https://example.com/logo.png'); // Ajoutez votre URL de logo
+
+    doc.addPage(
+      pw.Page(
+        pageFormat: PdfPageFormat.a4,
+        build: (pw.Context context) {
+          return pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              // En-tête avec logo et informations
+              _buildHeader(logo),
+              pw.SizedBox(height: 20),
+              
+              // Section Informations Générales
+              _buildInfoSection(),
+              pw.SizedBox(height: 15),
+              
+              // Tableau des courses
+              _buildCoursesTable(),
+              pw.SizedBox(height: 20),
+              
+              // Récapitulatifs financiers
+              _buildFinancialSummary(),
+              pw.SizedBox(height: 15),
+              
+              // Pied de page
+              _buildFooter(),
+            ],
+          );
+        },
+      ),
+    );
+
+    await Printing.layoutPdf(
+      onLayout: (format) => doc.save(),
+    );
+    Get.snackbar('Succès', 'PDF généré avec succès', 
+      snackPosition: SnackPosition.BOTTOM,
+      backgroundColor: Colors.green,
+      colorText: Colors.white);
+  } catch (e) {
+    _handleError("Erreur lors de la génération du PDF: $e");
+  } finally {
+    isLoading(false);
+  }
+}
+
+pw.Widget _buildHeader(pw.ImageProvider logo) {
+  return pw.Row(
+    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+    children: [
+      pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Text('ESOTRAL TICKET', 
+            style: pw.TextStyle(
+              fontSize: 18, 
+              fontWeight: pw.FontWeight.bold)),
+          pw.Text('Rapport de Mission', 
+            style: pw.TextStyle(fontSize: 16)),
+        ],
+      ),
+      pw.Container(
+        height: 50,
+        child: pw.Image(logo),
+      ),
+    ],
+  );
+}
+
+pw.Widget _buildInfoSection() {
+  return pw.Container(
+    decoration: pw.BoxDecoration(
+      border: pw.Border.all(color: PdfColors.grey300),
+      borderRadius: pw.BorderRadius.circular(5),
+    ),
+    padding: pw.EdgeInsets.all(10),
+    child: pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.Text('Informations Générales', 
+          style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+        pw.Divider(),
+        pw.Row(
+          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+          children: [
+            pw.Text('Date: ${DateTime.now().toString().substring(0, 10)}'),
+            pw.Text('Bus: ${bus.value?.immatriculation ?? "N/A"}'),
+          ],
+        ),
+        pw.SizedBox(height: 5),
+        pw.Text('Mission: ${lastMission.value.id ?? "N/A"}'),
+        pw.Text('Ligne: ${lastMission.value.nomPointA ?? "N/A"} - ${lastMission.value.nomPointB ?? "N/A"}'),
+        pw.Text('Agent: ${storage.read('user_name') ?? "Non spécifié"}'),
+      ],
+    ),
+  );
+}
+
+pw.Widget _buildCoursesTable() {
+  return pw.Container(
+    decoration: pw.BoxDecoration(
+      border: pw.Border.all(color: PdfColors.grey300),
+    ),
+    child: pw.Table(
+      border: pw.TableBorder.symmetric(
+        inside: pw.BorderSide(color: PdfColors.grey300)),
+      columnWidths: {
+        0: pw.FlexColumnWidth(1.5),
+        1: pw.FlexColumnWidth(1),
+        2: pw.FlexColumnWidth(1),
+        3: pw.FlexColumnWidth(1),
+      },
+      children: [
+        pw.TableRow(
+          decoration: pw.BoxDecoration(color: PdfColors.grey200),
+          children: [
+            _headerCell('Course'),
+            _headerCell('Tickets Valides'),
+            _headerCell('Tickets Contrôlés'),
+            _headerCell('Fraudes'),
+          ],
+        ),
+        for (var i = 0; i < recapBus.length; i++)
+          pw.TableRow(
+            verticalAlignment: pw.TableCellVerticalAlignment.middle,
+            children: [
+              _dataCell('Course ${i + 1}'),
+              _dataCell('Imp: ${recapBus[i].nbTicketImpValides ?? 0}\n'
+                       'Num: ${recapBus[i].nbTicketNumValides ?? 0}'),
+              _dataCell('Imp: ${recapBus[i].nbTicketImpControles ?? 0}\n'
+                       'Num: ${recapBus[i].nbTicketNumControles ?? 0}'),
+              _dataCell('Imp: ${recapBus[i].nbTicketImpFraude ?? 0}\n'
+                       'Num: ${recapBus[i].nbTicketNumFraude ?? 0}'),
+            ],
+          ),
+      ],
+    ),
+  );
+}
+
+pw.Widget _buildFinancialSummary() {
+  return pw.Column(
+    crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+    children: [
+      pw.Text('Récapitulatif Financier',
+          style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+      pw.SizedBox(height: 10),
+      pw.Row(
+        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+        children: [
+          pw.Text('Total Tickets Imprimés:'),
+          pw.Text('${((infoVenteTicket.value.nbTicketImpEspece as int?) ?? 0) + (int.tryParse(infoVenteTicket.value.nbTicketImpFlzmny as String? ?? '0') ?? 0)}'),
+        ],
+      ),
+      pw.Row(
+        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+        children: [
+          pw.Text('Total Tickets Numériques:'),
+          pw.Text('${(infoVenteTicket.value.nbTicketNumEspece as int? ?? 0) + (int.tryParse(infoVenteTicket.value.nbTicketNumFlztmny as String? ?? '0') ?? 0)}'),
+        ],
+      ),
+      pw.Divider(),
+      pw.Row(
+        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+        children: [
+          pw.Text('Montant Total (Espèces):',
+              style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+          pw.Text('${(num.tryParse(recapBusEspece.value.totalMontantTicketImp ?? '0') ?? 0) + (num.tryParse(recapBusEspece.value.totalMontantTicketNum ?? '0') ?? 0)} Ar',
+              style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+        ],
+      ),
+    ],
+  );
+}
+
+pw.Widget _buildFooter() {
+  return pw.Container(
+    alignment: pw.Alignment.centerRight,
+    child: pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.end,
+      children: [
+        pw.Text('Généré le: ${DateFormat('dd/MM/yyyy HH:mm').format(DateTime.now())}'),
+        pw.Text('Agent: ${storage.read('user_name') ?? ''}'),
+        pw.SizedBox(height: 20),
+        pw.Text('Signature:',
+            style: pw.TextStyle(fontStyle: pw.FontStyle.italic)),
+        pw.Container(
+          height: 30,
+          width: 100,
+          decoration: pw.BoxDecoration(
+            border: pw.Border(bottom: pw.BorderSide()),
+        )),
+      ],
+    ),
+  );
+}
+
+pw.Widget _headerCell(String text) {
+  return pw.Container(
+    child: pw.Container(
+      padding: pw.EdgeInsets.all(5),
+      child: pw.Text(text,
+          style: pw.TextStyle(
+              fontWeight: pw.FontWeight.bold,
+              color: PdfColors.white)),
+      color: PdfColors.blue700,
+    ),
+  );
+}
+
+pw.Widget _dataCell(String text) {
+  return pw.Container(
+    padding: pw.EdgeInsets.all(5),
+    child: pw.Text(
+      text,
+      textAlign: pw.TextAlign.left,
+      style: pw.TextStyle(fontSize: 10),
+    ),
+  );
+}
 
 }

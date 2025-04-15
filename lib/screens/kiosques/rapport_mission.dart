@@ -100,7 +100,6 @@ class RapportMissionKiosque extends StatelessWidget {
           _DetailItem(
               title: "Nb Puces liées",
               value: controller.nbrePucesLiees.toString()),
-          
           _DetailItem(
               title: "Montants espèces",
               value: (int.parse(recapBusEspece.value.totalMontantTicketNum?? "0") + int.parse(recapBusEspece.value.totalMontantTicketImp?? "0") + int.parse(recapBusEspece.value.totalMontantPaiementFraude?? "0")).toString()),
@@ -181,9 +180,6 @@ class RapportMissionKiosque extends StatelessWidget {
       ],
     );
   }
-
-  
-
 }
 
 class _DetailItem extends StatelessWidget {
