@@ -11,7 +11,18 @@ class RapportMissionKiosque extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-     appBar: _buildAppBar(),
+      appBar: _buildAppBar(),
+      floatingActionButton: Obx((){
+        return  (controller.hasRapport.value) ? FloatingActionButton.extended(
+          onPressed: () {
+            // controller.genererRapport();
+            controller.imprimerRapport();
+          },
+          backgroundColor: Coloors.primaryColor,
+          icon: const Icon(Icons.picture_as_pdf, color: Colors.white),
+          label: const Text('Générer PDF', style: TextStyle(color: Colors.white)),
+        ): FloatingActionButton(backgroundColor: Color(0x00000000), onPressed: () { Get.back(); },);
+      }),
       
       body: Obx(() {
         if (controller.isLoading.value) {

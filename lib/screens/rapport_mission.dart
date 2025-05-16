@@ -4,14 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class RapportMissionScreen extends StatelessWidget {
-  RapportMissionScreen({super.key});
   final controller = Get.put(RapportController());
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: _buildAppBar(),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: Obx((){
+      return  (controller.hasRapport.value) ? FloatingActionButton.extended(
         onPressed: () {
           // controller.genererRapport();
           controller.imprimerRapport();
@@ -19,14 +19,17 @@ class RapportMissionScreen extends StatelessWidget {
         backgroundColor: Coloors.primaryColor,
         icon: const Icon(Icons.picture_as_pdf, color: Colors.white),
         label: const Text('Générer PDF', style: TextStyle(color: Colors.white)),
-      ),
+      ): FloatingActionButton(backgroundColor: Color(0x00000000), onPressed: () { Get.back(); },);
+      }),
       body: Obx(() {
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator());
         }
-
+        if (controller.hasRapport.value == false) {
+          return const Center(child: Text("Aucun rapport à afficher"));
+        }
         return RefreshIndicator(
-          onRefresh: () => controller.recupLastMission(),
+          onRefresh: () => controller.refreshData(),
           child: ListView(
             padding: const EdgeInsets.all(16.0),
             children: [
@@ -61,13 +64,15 @@ class RapportMissionScreen extends StatelessWidget {
     var mission = controller.lastMission.value;
     var courses = controller.courses;
     var recapBus = controller.recapBus; 
+    var recapBusSum = controller.recapBusSum;
     var recapBusEspece = controller.recapBusEspece;
     var infoVenteTicket = controller.infoVenteTicket;
     
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (int i = 0; i < courses.length; i++) ...[
+/*
+          for (int i = 0; i < recapBus.length; i++) ...[
             Text(
               "Course: N° ${courses[i].numeroCourse}",
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -94,6 +99,26 @@ class RapportMissionScreen extends StatelessWidget {
                 value: recapBus[i].nbTicketNumFraude ?? ""),
             const SizedBox(height: 10),
           ],
+*/
+          _DetailItem(
+              title: "Nb Ticket Imp. Val",
+              value: recapBusSum.value.nbTicketImpValides ?? ""),
+          _DetailItem(
+              title: "Nb Ticket Num. Val",
+              value: recapBusSum.value.nbTicketNumValides ?? ""),
+          _DetailItem(
+              title: "Nb Ticket Imp. Contr",
+              value: recapBusSum.value.nbTicketImpControles ?? ""),
+          _DetailItem(
+              title: "Nb Ticket Num. Contr",
+              value: recapBusSum.value.nbTicketNumControles ?? ""),
+          _DetailItem(
+              title: "Nb Ticket Imp. Fraude",
+              value: recapBusSum.value.nbTicketImpFraude ?? ""),
+          _DetailItem(
+              title: "Nb Ticket Num. Fraude",
+              value: recapBusSum.value.nbTicketNumFraude ?? ""),
+          const SizedBox(height: 10),
           _DetailItem(
               title: "Total Mt Ticket Imp.",
               value: recapBusEspece.value.totalMontantTicketImp ?? ""),

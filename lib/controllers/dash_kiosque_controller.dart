@@ -515,13 +515,23 @@ class DashKiosqueController extends GetxController {
   Future<void> recupLastKiosqueMissions() async {
     isLoading(true);
     try {
+      final leKsqId = storage.read('kiosque_id');
+      final leKsqrId = storage.read('bt_user_id');
       final url = Uri.parse(
-          "${Urls.gettodaylistmissionkiosque}?kiosque_id=${storage.read('kiosque_id')}");
+          "${Urls.gettodaylistmissionkiosque}?kiosque_id=${leKsqId}");
       final response = await http.post(url);
       if (response.statusCode == 200) {
         final Map<String, dynamic> data = json.decode(response.body);
         if (data['Data'] is List && data['Data'].isNotEmpty) {
-          hasRapport(true);
+          //hasRapport(true);
+
+          final allMine = (data['Data'] as List)
+              .map((e) => MissionKiosque.fromJson(e))
+              .toList()
+              .where((ms) => ms.kiosquierId == leKsqrId && (ms.hrFin != "" && ms.hrFin != null));
+          hasRapport(allMine.isNotEmpty);
+
+
         } else {
           hasRapport(false);
         }

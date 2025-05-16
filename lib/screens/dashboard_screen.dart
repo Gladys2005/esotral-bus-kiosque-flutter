@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:esotralticket/screens/change_etiquette_screen.dart';
 import 'package:esotralticket/screens/change_password_screen.dart';
 import 'package:esotralticket/screens/rapport_mission.dart';
@@ -9,9 +11,11 @@ import '../helpers/coloors.dart';
 import '../controllers/dash_controller.dart';
 
 class DashboardScreen extends StatelessWidget {
-  DashboardScreen({super.key});
-
   final DashController controller = Get.put(DashController(), permanent: true);
+  DashboardScreen({super.key}){
+    controller.onInit();
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +33,8 @@ class DashboardScreen extends StatelessWidget {
 
           if (controller.bus.value == null ||
               controller.firstMissionData.value == null) {
+
+            log("controller.firstMissionData.value  ${controller.firstMissionData.value}");
             return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -68,6 +74,21 @@ class DashboardScreen extends StatelessWidget {
                     label: const Text("Réessayer"),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.grey,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 20, vertical: 12),
+                      textStyle: const TextStyle(fontSize: 16),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      Get.to(() => RapportMissionScreen());
+                    },
+                    icon: const Icon(Icons.document_scanner_outlined),
+                    label: const Text("Rapport Dernière Mission"),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Coloors.primaryColor,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 20, vertical: 12),
@@ -215,6 +236,7 @@ class DashboardScreen extends StatelessWidget {
   Widget _buildMissionDetails() {
     return Obx(() {
       if (controller.firstMissionData.value == null) {
+        //Get.to(() => RapportMissionScreen());
         return const Text("Aucune mission disponible.");
       }
 
@@ -330,6 +352,9 @@ class DashboardScreen extends StatelessWidget {
   Future<void> _onRefresh() async {
     await controller.fetchBusAndMissionData(
         busId: controller.storage.read('bus_id') ?? '');
+
+    if (controller.firstMissionData.value == null)
+      Get.to(() => RapportMissionScreen());
   }
 
   void _showStartCourseDialog(BuildContext context) {

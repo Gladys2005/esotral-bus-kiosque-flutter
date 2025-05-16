@@ -26,7 +26,7 @@ class LastMissionDetailsScreen extends StatelessWidget {
               const SizedBox(height: 15),
               _buildRapportDetails(),
               const SizedBox(height: 20),
-              _buildRefreshButton(),
+              _buildPrintButton(),
             ],
           ),
         );
@@ -122,6 +122,23 @@ class LastMissionDetailsScreen extends StatelessWidget {
       ),
     );
   }
+
+  Widget _buildPrintButton() {
+    return Center(
+      child: ElevatedButton.icon(
+        onPressed: () => controller.imprimerRapport(),
+        icon: const Icon(Icons.picture_as_pdf_outlined),
+        label: const Text("Générer PDF"),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Coloors.primaryColor,
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          textStyle: const TextStyle(fontSize: 16),
+        ),
+      ),
+    );
+  }
+
 
   String _formatDateTime(String? dateTime) {
     if (dateTime == null || dateTime.length != 14) {

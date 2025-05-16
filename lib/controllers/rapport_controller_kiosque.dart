@@ -6,6 +6,7 @@ import 'package:esotralticket/models/kiosque_data.dart';
 import 'package:esotralticket/models/mission_kiosque.dart';
 import 'package:esotralticket/models/rapportMission.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:http/http.dart' as http;
@@ -252,7 +253,10 @@ Future<void> imprimerRapport() async {
   isLoading(true);
   try {
     final doc = pw.Document();
-    final logo = await networkImage('https://example.com/logo.png');
+    final img = await rootBundle.load('assets/images/esotralticket.png');
+    final imageBytes = img.buffer.asUint8List();
+    //Create an image from the ImageBytes
+    pw.Image logo = pw.Image(pw.MemoryImage(imageBytes));
 
     doc.addPage(
       pw.Page(
@@ -297,7 +301,7 @@ Future<void> imprimerRapport() async {
   }
 }
 
-pw.Widget _buildHeader(pw.ImageProvider logo) {
+pw.Widget _buildHeader(pw.Image logo) {
   return pw.Row(
     mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
     children: [
@@ -313,7 +317,10 @@ pw.Widget _buildHeader(pw.ImageProvider logo) {
             style: pw.TextStyle(fontSize: 16)),
         ],
       ),
-      pw.Image(logo, height: 50),
+      pw.Container(
+      height: 50,
+      child: logo,
+      ),
     ],
   );
 }
@@ -349,9 +356,8 @@ pw.Widget _buildFinancialSection() {
         pw.Row(
           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
           children: [
-            _buildAmountCard('Espèces', '${recapKiosqueEspece.value.totalMontantTicketImp ?? 0} Ar'),
-            _buildAmountCard('Mobile Money', '${recapKiosqueEspece.value.totalMontantTicketNum ?? 0} Ar'),
-            _buildAmountCard('Fraudes', '${recapKiosqueEspece.value.totalMontantPaiementFraude ?? 0} Ar'),
+            _buildAmountCard('Espèces', '${recapKiosqueEspece.value.totalMontantTicketImp ?? 0} FCFA'),
+            _buildAmountCard('Mobile Money', '${recapKiosqueEspece.value.totalMontantTicketNum ?? 0} FCFA'),
           ],
         ),
         pw.SizedBox(height: 10),
@@ -366,7 +372,7 @@ pw.Widget _buildFinancialSection() {
                   fontWeight: pw.FontWeight.bold,
                   fontSize: 14)),
               pw.Text(
-                '${(double.tryParse(recapKiosqueEspece.value.totalMontantTicketImp ?? '0') ?? 0) + (double.tryParse(recapKiosqueEspece.value.totalMontantTicketNum ?? '0') ?? 0)} Ar',
+                '${(double.tryParse(recapKiosqueEspece.value.totalMontantTicketImp ?? '0') ?? 0) + (double.tryParse(recapKiosqueEspece.value.totalMontantTicketNum ?? '0') ?? 0)} FCFA',
                 style: pw.TextStyle(
                   fontWeight: pw.FontWeight.bold,
                   fontSize: 16,
@@ -425,9 +431,6 @@ pw.Widget _buildTicketDetails() {
       _buildTableRow('Tickets Numériques', 
         infoVenteTicket.value.nbTicketNumEspece ?? '0', 
         recapKiosqueEspece.value.totalMontantTicketNum ?? '0'),
-      _buildTableRow('Paiements frauduleux', 
-        recapKiosqueEspece.value.nbPaiementFraude ?? '0', 
-        recapKiosqueEspece.value.totalMontantPaiementFraude ?? '0'),
     ],
   );
 }
@@ -444,7 +447,7 @@ pw.TableRow _buildTableRow(String label, String quantity, String amount) {
         child: pw.Text(quantity)),
       pw.Padding(
         padding: pw.EdgeInsets.all(8),
-        child: pw.Text('$amount Ar')),
+        child: pw.Text('$amount FCFA')),
     ],
   );
 }
@@ -501,7 +504,7 @@ pw.Widget _tableHeader(String text) {
     child: pw.Text(text,
       style: pw.TextStyle(
         fontWeight: pw.FontWeight.bold,
-        color: PdfColors.white),
+        color: PdfColors.black),
     ),
   );
 }

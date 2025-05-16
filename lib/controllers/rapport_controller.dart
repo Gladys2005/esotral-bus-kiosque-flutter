@@ -7,6 +7,7 @@ import 'package:esotralticket/models/mission.dart';
 import 'package:esotralticket/models/participant.dart';
 import 'package:esotralticket/models/rapportMission.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:http/http.dart' as http;
@@ -18,6 +19,7 @@ import 'package:printing/printing.dart';
 class RapportController extends GetxController {
   var isLoading = false.obs;
   final recapBus = <RapportMission>[].obs;
+  final recapBusSum = RapportMission().obs;
   final recapBusEspece = RapportMissionEspece().obs;
   final infoVenteTicket = InfoVenteTicket().obs;
   final missions = <Mission>[].obs;
@@ -30,6 +32,11 @@ class RapportController extends GetxController {
   @override
   onInit(){
     super.onInit();
+    getBus();
+    recupLastMission();
+  }
+
+  Future<void> refreshData() async{
     getBus();
     recupLastMission();
   }
@@ -65,22 +72,34 @@ class RapportController extends GetxController {
         url: Urls.gettodaylistmissionbus,
         queryParameters: {"bus_id": storage.read('bus_id')},
       );
-
+      log(missionResponse!['Data'].toString());
       if (missionResponse != null && missionResponse['Data'] is List && missionResponse['Data'].isNotEmpty) {
-        missions.value = missionResponse['Data'].map((e) => Mission.fromJson(e)).toList();
+/*
+        log((missionResponse['Data'] as List)
+            .map((e) => Mission.fromJson(e)).toList()
+            .where((ms) => (ms.dateheureFin != "" && ms.dateheureFin != null))
+            .toList().toString());
+        */
+
+
+        missions.value = (missionResponse['Data'] as List)
+            .map((e) => Mission.fromJson(e)).toList();
+
         lastMission.value = missions.last;
 
         if(lastMission.value.conducteur != storage.read('user_id') && lastMission.value.controleur != storage.read('user_id') && lastMission.value.billetiste != storage.read('user_id')){
           hasRapport(false);
         } else {
-          hasRapport(true);
+          //hasRapport(true);
+          hasRapport(missions.isNotEmpty);
           final courseResponse = await _makeHttpRequest(
             url: Urls.gettodaylistcourses,
             queryParameters: {"mission_detail_id": lastMission.value.id},
           );
 
           if (courseResponse != null && courseResponse['Data'] is List && courseResponse['Data'].isNotEmpty) {
-            courses.value = courseResponse['Data'].map((e) => Course.fromJson(e)).toList();
+            List<Course> lesCourses= (courseResponse['Data'] as List).map((e) => Course.fromJson(e)).toList();
+            courses.value = lesCourses;
             requestStatus.value = 'Courses récupérées avec succès.';
 
             getRapportMissionEspece(missionDetailId: lastMission.value.id!, courseId: "", agentId: storage.read("user_id"), missionKiosqueDetailId: "").then((value){
@@ -90,11 +109,33 @@ class RapportController extends GetxController {
             getInfoVenteTicket(missionDetailId: lastMission.value.id!, courseId: "", agentId: storage.read("user_id"), missionKiosqueDetailId: "").then((value){
               infoVenteTicket.value = value;
             });
-            for(var i in courses){
-             getTicketInfoByCourse(courseId: i.id.toString(), missionDetailId: lastMission.value.id!).then((value){
-            recapBus.add(value);
 
-            });
+            int nbIV = 0;
+            int nbNV = 0;
+            int nbIC = 0;
+            int nbNC = 0;
+            int nbIF = 0;
+            int nbNF = 0;
+            recapBus.clear();
+            for(var i in courses){
+             getTicketInfoByCourse(courseId: i.id.toString(), missionDetailId: lastMission.value.id!)
+                 .then((value){
+                recapBus.add(value);
+                nbIV += int.parse(value.nbTicketImpValides ?? '0');
+                nbNV += int.parse(value.nbTicketNumValides ?? '0');
+                nbIC += int.parse(value.nbTicketImpControles ?? '0');
+                nbNC += int.parse(value.nbTicketNumControles ?? '0');
+                nbIF += int.parse(value.nbTicketImpFraude ?? '0');
+                nbNF += int.parse(value.nbTicketNumControles ?? '0');
+
+                recapBusSum.value = RapportMission(
+                    nbTicketImpValides: "$nbIV",
+                    nbTicketNumValides: "$nbNV",
+                    nbTicketImpControles: "$nbIC",
+                    nbTicketNumControles: "$nbNC",
+                    nbTicketImpFraude: "$nbIF",
+                    nbTicketNumFraude: "$nbNF");
+              });
             }
           } else {
             _handleError('Aucune course trouvée pour la mission.');
@@ -251,7 +292,12 @@ class RapportController extends GetxController {
   isLoading(true);
   try {
     final doc = pw.Document();
-    final logo = await networkImage('https://example.com/logo.png'); // Ajoutez votre URL de logo
+    //final logo = await networkImage('https://example.com/logo.png'); // Ajoutez votre URL de logo
+
+    final img = await rootBundle.load('assets/images/esotralticket.png');
+    final imageBytes = img.buffer.asUint8List();
+    //Create an image from the ImageBytes
+    pw.Image logo = pw.Image(pw.MemoryImage(imageBytes));
 
     doc.addPage(
       pw.Page(
@@ -269,7 +315,7 @@ class RapportController extends GetxController {
               pw.SizedBox(height: 15),
               
               // Tableau des courses
-              _buildCoursesTable(),
+              _buildCoursesSum(),
               pw.SizedBox(height: 20),
               
               // Récapitulatifs financiers
@@ -298,7 +344,7 @@ class RapportController extends GetxController {
   }
 }
 
-pw.Widget _buildHeader(pw.ImageProvider logo) {
+pw.Widget _buildHeader(pw.Image logo) {
   return pw.Row(
     mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
     children: [
@@ -315,7 +361,7 @@ pw.Widget _buildHeader(pw.ImageProvider logo) {
       ),
       pw.Container(
         height: 50,
-        child: pw.Image(logo),
+        child: logo,
       ),
     ],
   );
@@ -350,47 +396,85 @@ pw.Widget _buildInfoSection() {
   );
 }
 
-pw.Widget _buildCoursesTable() {
-  return pw.Container(
-    decoration: pw.BoxDecoration(
-      border: pw.Border.all(color: PdfColors.grey300),
-    ),
-    child: pw.Table(
-      border: pw.TableBorder.symmetric(
-        inside: pw.BorderSide(color: PdfColors.grey300)),
-      columnWidths: {
-        0: pw.FlexColumnWidth(1.5),
-        1: pw.FlexColumnWidth(1),
-        2: pw.FlexColumnWidth(1),
-        3: pw.FlexColumnWidth(1),
-      },
-      children: [
-        pw.TableRow(
-          decoration: pw.BoxDecoration(color: PdfColors.grey200),
-          children: [
-            _headerCell('Course'),
-            _headerCell('Tickets Valides'),
-            _headerCell('Tickets Contrôlés'),
-            _headerCell('Fraudes'),
-          ],
-        ),
-        for (var i = 0; i < recapBus.length; i++)
+  pw.Widget _buildCoursesTable() {
+    return pw.Container(
+      decoration: pw.BoxDecoration(
+        border: pw.Border.all(color: PdfColors.grey300),
+      ),
+      child: pw.Table(
+        border: pw.TableBorder.symmetric(
+            inside: pw.BorderSide(color: PdfColors.grey300)),
+        columnWidths: {
+          0: pw.FlexColumnWidth(1.5),
+          1: pw.FlexColumnWidth(1),
+          2: pw.FlexColumnWidth(1),
+          3: pw.FlexColumnWidth(1),
+        },
+        children: [
           pw.TableRow(
-            verticalAlignment: pw.TableCellVerticalAlignment.middle,
+            decoration: pw.BoxDecoration(color: PdfColors.grey200),
             children: [
-              _dataCell('Course ${i + 1}'),
-              _dataCell('Imp: ${recapBus[i].nbTicketImpValides ?? 0}\n'
-                       'Num: ${recapBus[i].nbTicketNumValides ?? 0}'),
-              _dataCell('Imp: ${recapBus[i].nbTicketImpControles ?? 0}\n'
-                       'Num: ${recapBus[i].nbTicketNumControles ?? 0}'),
-              _dataCell('Imp: ${recapBus[i].nbTicketImpFraude ?? 0}\n'
-                       'Num: ${recapBus[i].nbTicketNumFraude ?? 0}'),
+              _headerCell('Course'),
+              _headerCell('Tickets Valides'),
+              _headerCell('Tickets Contrôlés'),
+              _headerCell('Fraudes'),
             ],
           ),
-      ],
-    ),
-  );
-}
+          for (var i = 0; i < recapBus.length; i++)
+            pw.TableRow(
+              verticalAlignment: pw.TableCellVerticalAlignment.middle,
+              children: [
+                _dataCell('Course ${i + 1}'),
+                _dataCell('Imp: ${recapBus[i].nbTicketImpValides ?? 0}\n'
+                    'Num: ${recapBus[i].nbTicketNumValides ?? 0}'),
+                _dataCell('Imp: ${recapBus[i].nbTicketImpControles ?? 0}\n'
+                    'Num: ${recapBus[i].nbTicketNumControles ?? 0}'),
+                _dataCell('Imp: ${recapBus[i].nbTicketImpFraude ?? 0}\n'
+                    'Num: ${recapBus[i].nbTicketNumFraude ?? 0}'),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  pw.Widget _buildCoursesSum() {
+    return pw.Container(
+      decoration: pw.BoxDecoration(
+        border: pw.Border.all(color: PdfColors.grey300),
+      ),
+      child: pw.Table(
+        border: pw.TableBorder.symmetric(
+            inside: pw.BorderSide(color: PdfColors.grey300)),
+        columnWidths: {
+          0: pw.FlexColumnWidth(1),
+          1: pw.FlexColumnWidth(1),
+          2: pw.FlexColumnWidth(1),
+        },
+        children: [
+          pw.TableRow(
+            decoration: pw.BoxDecoration(color: PdfColors.grey200),
+            children: [
+              _headerCell('Tickets Valides'),
+              _headerCell('Tickets Contrôlés'),
+              _headerCell('Fraudes'),
+            ],
+          ),
+            pw.TableRow(
+              verticalAlignment: pw.TableCellVerticalAlignment.middle,
+              children: [
+                _dataCell('Imp: ${recapBusSum.value.nbTicketImpValides ?? 0}\n'
+                    'Num: ${recapBusSum.value.nbTicketNumValides ?? 0}'),
+                _dataCell('Imp: ${recapBusSum.value.nbTicketImpControles ?? 0}\n'
+                    'Num: ${recapBusSum.value.nbTicketNumControles ?? 0}'),
+                _dataCell('Imp: ${recapBusSum.value.nbTicketImpFraude ?? 0}\n'
+                    'Num: ${recapBusSum.value.nbTicketNumFraude ?? 0}'),
+              ],
+            ),
+        ]
+      ),
+    );
+  }
 
 pw.Widget _buildFinancialSummary() {
   return pw.Column(
@@ -403,14 +487,14 @@ pw.Widget _buildFinancialSummary() {
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         children: [
           pw.Text('Total Tickets Imprimés:'),
-          pw.Text('${((infoVenteTicket.value.nbTicketImpEspece as int?) ?? 0) + (int.tryParse(infoVenteTicket.value.nbTicketImpFlzmny as String? ?? '0') ?? 0)}'),
+          pw.Text('${((infoVenteTicket.value.nbTicketImpEspece as int?) ?? 0) + (int.tryParse(infoVenteTicket.value.nbTicketImpFlzmny as String? ?? '0') ?? 0)} FCFA'),
         ],
       ),
       pw.Row(
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         children: [
           pw.Text('Total Tickets Numériques:'),
-          pw.Text('${(infoVenteTicket.value.nbTicketNumEspece as int? ?? 0) + (int.tryParse(infoVenteTicket.value.nbTicketNumFlztmny as String? ?? '0') ?? 0)}'),
+          pw.Text('${(infoVenteTicket.value.nbTicketNumEspece as int? ?? 0) + (int.tryParse(infoVenteTicket.value.nbTicketNumFlztmny as String? ?? '0') ?? 0)} FCFA'),
         ],
       ),
       pw.Divider(),
@@ -419,7 +503,7 @@ pw.Widget _buildFinancialSummary() {
         children: [
           pw.Text('Montant Total (Espèces):',
               style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
-          pw.Text('${(num.tryParse(recapBusEspece.value.totalMontantTicketImp ?? '0') ?? 0) + (num.tryParse(recapBusEspece.value.totalMontantTicketNum ?? '0') ?? 0)} Ar',
+          pw.Text('${(num.tryParse(recapBusEspece.value.totalMontantTicketImp ?? '0') ?? 0) + (num.tryParse(recapBusEspece.value.totalMontantTicketNum ?? '0') ?? 0)} FCFA',
               style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
         ],
       ),

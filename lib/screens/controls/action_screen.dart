@@ -156,9 +156,12 @@ class ActionScreenControl extends StatelessWidget {
   }
 
   Widget _buildActionButtons(BuildContext context) {
+
     return Column(
       children: [
-        _buildActionButton(
+        (!controller.isAuthorized.value)
+        ? _buildUnauthorizedView()
+        : _buildActionButton(
           label: "Contrôler les tickets",
           onPressed: () => Get.to(() => const CheckScreen()),
         ),

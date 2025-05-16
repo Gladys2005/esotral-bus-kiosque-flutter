@@ -31,6 +31,15 @@ class LoginController extends GetxController {
     getBus();
   }
 
+  void clearInfo(){
+    codeAgent.value = "";
+    password.value = "";
+    isLoading.value = false;
+    isPasswordVisible.value = false;
+    errorMessage.value = "";
+    requestStatus.value = "";
+  }
+
   void setCodeAgent(String value) {
     codeAgent.value = value;
   }
@@ -99,7 +108,6 @@ class LoginController extends GetxController {
               storage.write('kiosque_id', myData['id']);
               storage.write('nom', myData['nom']);
               storage.write('quartier', myData['quartier']);
-              //storage.write('location', myData['immatriculation']);
               storage.write('type_ligne', myData['Estudiantine']);
               requestStatus.value = 'Kiosque ${myData['nom']} bien récupéré.';
             }
@@ -160,7 +168,8 @@ class LoginController extends GetxController {
         if (data['Data'] is List && data['Data'].isNotEmpty) {
           final myData = data['Data'][0];
           final centreType = storage.read('centre_type');
- 
+          storage.write('user_name', "${myData['nom']} ${myData['prenoms']}");
+
           if (centreType == '1' && myData['type'] == '1') {
             storage.write('user_id', myData['id']);
             storage.write('sotral_id', myData['id_sotral']);

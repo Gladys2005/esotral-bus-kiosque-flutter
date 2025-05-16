@@ -19,11 +19,13 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void initState() {
     super.initState();
+    controller.clearInfo();
     controller.getBus();
   }
 
   @override
   Widget build(BuildContext context) {
+
     return Scaffold(
       body: Center(
         child: SingleChildScrollView(
@@ -131,86 +133,89 @@ class _LoginScreenState extends State<LoginScreen> {
 
                           // Display the Douchette number
                           Center(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: storage.read('centre_type') == '1'
-                                  ? [
-                                // Affichage pour centre_type == '1'
-                                Text(
-                                  "Modèle : ${storage.read('modele') ?? 'N/A'}",
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    color: Coloors.primaryColor,
-                                    fontWeight: FontWeight.bold,
+                            child:
+                            (controller.isLoading.value) ?
+                              CircularProgressIndicator() :
+                              Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: storage.read('centre_type') == '1'
+                                    ? [
+                                  // Affichage pour centre_type == '1'
+                                  Text(
+                                    "Modèle : ${storage.read('modele') ?? 'N/A'}",
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      color: Coloors.primaryColor,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 10),
-                                Text(
-                                  "Marque : ${storage.read('marque') ?? 'N/A'}",
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    color: Coloors.primaryColor,
-                                    fontWeight: FontWeight.bold,
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    "Marque : ${storage.read('marque') ?? 'N/A'}",
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      color: Coloors.primaryColor,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 10),
-                                Text(
-                                  "Immatriculation : ${storage.read('immatriculation') ?? 'N/A'}",
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    color: Coloors.primaryColor,
-                                    fontWeight: FontWeight.bold,
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    "Immatriculation : ${storage.read('immatriculation') ?? 'N/A'}",
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      color: Coloors.primaryColor,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 10),
-                                Text(
-                                  "Douchette N°: ${storage.read('num_douchette') ?? 'N/A'}",
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    color: Coloors.primaryColor,
-                                    fontWeight: FontWeight.bold,
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    "Douchette N°: ${storage.read('num_douchette') ?? 'N/A'}",
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      color: Coloors.primaryColor,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
-                                ),
-                              ]
-                                  : [
-                                // Affichage pour centre_type différent de '1'
-                               
-                                Text(
-                                  "Kiosque : ${storage.read('nom') ?? 'N/A'}",
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
+                                ]
+                                    : [
+                                  // Affichage pour centre_type différent de '1'
+
+                                  Text(
+                                    "Kiosque : ${storage.read('nom') ?? 'N/A'}",
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 10),
-                                Text(
-                                  "Quartier : ${storage.read('quartier') ?? 'N/A'}",
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    "Quartier : ${storage.read('quartier') ?? 'N/A'}",
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 10),
-                                /*
-                                Text(
-                                  "Location : ${storage.read('location') ?? 'N/A'}",
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
+                                  const SizedBox(height: 10),
+                                  /*
+                                  Text(
+                                    "Location : ${storage.read('location') ?? 'N/A'}",
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 10),
-                                */
-                                Text(
-                                  "Douchette N°: ${storage.read('num_douchette') ?? 'N/A'}",
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
+                                  const SizedBox(height: 10),
+                                  */
+                                  Text(
+                                    "Douchette N°: ${storage.read('num_douchette') ?? 'N/A'}",
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
+                                ],
+                              ),
                           ),
                         ],
                       ),

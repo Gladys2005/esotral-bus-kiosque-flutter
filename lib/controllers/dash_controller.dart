@@ -86,6 +86,8 @@ class DashController extends GetxController {
   }
 
   Future<void> fetchBusAndMissionData({required String busId}) async {
+    firstMissionData.value = null;
+    course.value = null;
     await Future.wait([
       getBus(busId: busId),
       fetchFirstMission(busId: busId),

@@ -58,6 +58,22 @@ class ControlController extends GetxController {
     fetchAvailableLignes();
   }
 
+  void checkAuthorization() {
+    final userId = storage.read("controller_id");
+    if (userId == null || participants.value == null) {
+      isAuthorized.value = false;
+      return;
+    }
+
+    final participantIds = [
+      participants.value?.idConducteur,
+      participants.value?.idControleur,
+      participants.value?.idBilletiste,
+    ];
+    log("PARTICIPANTS CONTROLE ::: " + participantIds.toString());
+    isAuthorized.value = participantIds.contains(userId);
+  }
+
   Future<String> getTagId({required String? numeroPuce}) async {
     String result = "0";
     await _makeHttpRequest(
@@ -305,6 +321,7 @@ class ControlController extends GetxController {
         } else {
           requestStatus.value = 'Aucune donnée valide pour les participants.';
         }
+        checkAuthorization();
         log(requestStatus.value);
       },
     );
