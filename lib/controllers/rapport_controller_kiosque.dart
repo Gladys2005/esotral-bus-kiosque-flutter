@@ -310,15 +310,15 @@ pw.Widget _buildHeader(pw.Image logo) {
         children: [
           pw.Text('RAPPORT KIOSQUE', 
             style: pw.TextStyle(
-              fontSize: 22,
+              fontSize: 30,
               fontWeight: pw.FontWeight.bold,
-              color: PdfColors.blue800)),
+              color: PdfColors.black)),
           pw.Text(kiosque.value?.nom ?? 'Kiosque non spécifié',
-            style: pw.TextStyle(fontSize: 16)),
+            style: pw.TextStyle(fontSize: 20)),
         ],
       ),
       pw.Container(
-      height: 50,
+      height: 150,
       child: logo,
       ),
     ],
@@ -330,16 +330,19 @@ pw.Widget _buildKiosqueInfo() {
     crossAxisAlignment: pw.CrossAxisAlignment.start,
     children: [
       pw.Text('Informations Générales',
-        style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+        style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 20)),
       pw.SizedBox(height: 8),
       pw.Row(
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         children: [
-          pw.Text('Date: ${DateFormat('dd/MM/yyyy').format(DateTime.now())}'),
-          pw.Text('Mission N°: ${lastMission.value.id ?? 'N/A'}'),
+          pw.Text('Date: ${DateFormat('dd/MM/yyyy').format(DateTime.now())}',
+              style: pw.TextStyle(fontSize: 20)),
+          pw.Text('Mission N°: ${lastMission.value.id ?? 'N/A'}',
+              style: pw.TextStyle(fontSize: 20)),
         ],
       ),
-      pw.Text('Responsable: ${storage.read('user_name') ?? 'Non spécifié'}'),
+      pw.Text('Responsable: ${storage.read('user_name') ?? 'Non spécifié'}',
+          style: pw.TextStyle(fontSize: 20)),
     ],
   );
 }
@@ -347,7 +350,7 @@ pw.Widget _buildKiosqueInfo() {
 pw.Widget _buildFinancialSection() {
   return pw.Container(
     decoration: pw.BoxDecoration(
-      border: pw.Border.all(color: PdfColors.grey300),
+      border: pw.Border.all(color: PdfColors.black),
       borderRadius: pw.BorderRadius.circular(5),
     ),
     padding: pw.EdgeInsets.all(10),
@@ -362,7 +365,7 @@ pw.Widget _buildFinancialSection() {
         ),
         pw.SizedBox(height: 10),
         pw.Container(
-          color: PdfColors.blue50,
+          color: PdfColors.white,
           padding: pw.EdgeInsets.all(8),
           child: pw.Row(
             mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
@@ -370,13 +373,13 @@ pw.Widget _buildFinancialSection() {
               pw.Text('TOTAL GENERAL:',
                 style: pw.TextStyle(
                   fontWeight: pw.FontWeight.bold,
-                  fontSize: 14)),
+                  fontSize: 20)),
               pw.Text(
                 '${(double.tryParse(recapKiosqueEspece.value.totalMontantTicketImp ?? '0') ?? 0) + (double.tryParse(recapKiosqueEspece.value.totalMontantTicketNum ?? '0') ?? 0)} FCFA',
                 style: pw.TextStyle(
                   fontWeight: pw.FontWeight.bold,
-                  fontSize: 16,
-                  color: PdfColors.green700)),
+                  fontSize: 20,
+                  color: PdfColors.black)),
             ],
           ),
         ),
@@ -390,20 +393,20 @@ pw.Widget _buildAmountCard(String title, String amount) {
     width: 100,
     padding: pw.EdgeInsets.all(8),
     decoration: pw.BoxDecoration(
-      border: pw.Border.all(color: PdfColors.grey300),
+      border: pw.Border.all(color: PdfColors.black),
       borderRadius: pw.BorderRadius.circular(5),
     ),
     child: pw.Column(
       children: [
         pw.Text(title,
           style: pw.TextStyle(
-            fontSize: 12,
-            color: PdfColors.grey600)),
+            fontSize: 20,
+            color: PdfColors.black)),
         pw.SizedBox(height: 5),
         pw.Text(amount,
           style: pw.TextStyle(
             fontWeight: pw.FontWeight.bold,
-            fontSize: 14)),
+            fontSize: 20)),
       ],
     ),
   );
@@ -411,7 +414,7 @@ pw.Widget _buildAmountCard(String title, String amount) {
 
 pw.Widget _buildTicketDetails() {
   return pw.Table(
-    border: pw.TableBorder.all(color: PdfColors.grey300),
+    border: pw.TableBorder.all(color: PdfColors.black),
     columnWidths: {
       0: pw.FlexColumnWidth(2),
       1: pw.FlexColumnWidth(1),
@@ -419,7 +422,7 @@ pw.Widget _buildTicketDetails() {
     },
     children: [
       pw.TableRow(
-        decoration: pw.BoxDecoration(color: PdfColors.grey200),
+        decoration: pw.BoxDecoration(color: PdfColors.black),
         children: [
           _tableHeader('Type Ticket'),
           _tableHeader('Quantité'),
@@ -441,13 +444,17 @@ pw.TableRow _buildTableRow(String label, String quantity, String amount) {
     children: [
       pw.Padding(
         padding: pw.EdgeInsets.all(8),
-        child: pw.Text(label)),
+        child: pw.Text(label,
+          style: pw.TextStyle(fontSize: 20))),
       pw.Padding(
         padding: pw.EdgeInsets.all(8),
-        child: pw.Text(quantity)),
+        child: pw.Text(quantity,
+          style: pw.TextStyle(fontSize: 20))),
       pw.Padding(
         padding: pw.EdgeInsets.all(8),
-        child: pw.Text('$amount FCFA')),
+        child: pw.Text('$amount FCFA',
+                  style: pw.TextStyle(fontSize: 20)),
+      )
     ],
   );
 }
@@ -459,13 +466,13 @@ pw.Widget _buildPucesSection() {
       pw.Container(
         padding: pw.EdgeInsets.all(10),
         decoration: pw.BoxDecoration(
-          border: pw.Border.all(color: PdfColors.blue300),
+          border: pw.Border.all(color: PdfColors.black),
           borderRadius: pw.BorderRadius.circular(10),
         ),
         child: pw.Text('Puces liées: ${nbrePucesLiees.value}',
           style: pw.TextStyle(
-            fontSize: 16,
-            color: PdfColors.blue800,
+            fontSize: 20,
+            color: PdfColors.black,
             fontWeight: pw.FontWeight.bold)),
       ),
     ],
@@ -480,16 +487,16 @@ pw.Widget _buildFooter() {
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         children: [
           pw.Text('Généré le: ${DateFormat('dd/MM/yyyy HH:mm').format(DateTime.now())}',
-            style: pw.TextStyle(fontSize: 10)),
+            style: pw.TextStyle(fontSize: 20)),
           pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.end,
             children: [
               pw.Text('Signature:',
-                style: pw.TextStyle(fontStyle: pw.FontStyle.italic)),
+                style: pw.TextStyle(fontStyle: pw.FontStyle.italic, fontSize: 20)),
               pw.Container(
                 width: 120,
                 height: 1,
-                color: PdfColors.black),
+                color: PdfColors.white),
             ],
           ),
         ],
@@ -504,7 +511,9 @@ pw.Widget _tableHeader(String text) {
     child: pw.Text(text,
       style: pw.TextStyle(
         fontWeight: pw.FontWeight.bold,
-        color: PdfColors.black),
+        color: PdfColors.black,
+        fontSize: 25
+      ),
     ),
   );
 }

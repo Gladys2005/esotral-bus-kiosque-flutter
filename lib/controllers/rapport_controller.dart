@@ -353,14 +353,14 @@ pw.Widget _buildHeader(pw.Image logo) {
         children: [
           pw.Text('ESOTRAL TICKET', 
             style: pw.TextStyle(
-              fontSize: 18, 
+              fontSize: 40,
               fontWeight: pw.FontWeight.bold)),
           pw.Text('Rapport de Mission', 
-            style: pw.TextStyle(fontSize: 16)),
+            style: pw.TextStyle(fontSize: 30)),
         ],
       ),
       pw.Container(
-        height: 50,
+        height: 150,
         child: logo,
       ),
     ],
@@ -378,19 +378,19 @@ pw.Widget _buildInfoSection() {
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
         pw.Text('Informations Générales', 
-          style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+          style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 20)),
         pw.Divider(),
-        pw.Row(
-          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-          children: [
-            pw.Text('Date: ${DateTime.now().toString().substring(0, 10)}'),
-            pw.Text('Bus: ${bus.value?.immatriculation ?? "N/A"}'),
-          ],
-        ),
+        pw.Text('Date: ${DateTime.now().toString().substring(0, 10)}',
+            style: pw.TextStyle(fontSize: 20)),
+        pw.Text('Bus: ${bus.value?.immatriculation ?? "N/A"}',
+            style: pw.TextStyle(fontSize: 20)),
         pw.SizedBox(height: 5),
-        pw.Text('Mission: ${lastMission.value.id ?? "N/A"}'),
-        pw.Text('Ligne: ${lastMission.value.nomPointA ?? "N/A"} - ${lastMission.value.nomPointB ?? "N/A"}'),
-        pw.Text('Agent: ${storage.read('user_name') ?? "Non spécifié"}'),
+        pw.Text('Mission: ${lastMission.value.id ?? "N/A"}',
+            style: pw.TextStyle(fontSize: 20)),
+        pw.Text('Ligne: ${lastMission.value.nomPointA ?? "N/A"} - ${lastMission.value.nomPointB ?? "N/A"}',
+            style: pw.TextStyle(fontSize: 20)),
+        pw.Text('Agent: ${storage.read('user_name') ?? "Non spécifié"}',
+            style: pw.TextStyle(fontSize: 20)),
       ],
     ),
   );
@@ -441,11 +441,11 @@ pw.Widget _buildInfoSection() {
   pw.Widget _buildCoursesSum() {
     return pw.Container(
       decoration: pw.BoxDecoration(
-        border: pw.Border.all(color: PdfColors.grey300),
+        border: pw.Border.all(color: PdfColors.black),
       ),
       child: pw.Table(
         border: pw.TableBorder.symmetric(
-            inside: pw.BorderSide(color: PdfColors.grey300)),
+            inside: pw.BorderSide(color: PdfColors.black)),
         columnWidths: {
           0: pw.FlexColumnWidth(1),
           1: pw.FlexColumnWidth(1),
@@ -481,20 +481,24 @@ pw.Widget _buildFinancialSummary() {
     crossAxisAlignment: pw.CrossAxisAlignment.stretch,
     children: [
       pw.Text('Récapitulatif Financier',
-          style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+          style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 25)),
       pw.SizedBox(height: 10),
       pw.Row(
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         children: [
-          pw.Text('Total Tickets Imprimés:'),
-          pw.Text('${((infoVenteTicket.value.nbTicketImpEspece as int?) ?? 0) + (int.tryParse(infoVenteTicket.value.nbTicketImpFlzmny as String? ?? '0') ?? 0)} FCFA'),
+          pw.Text('Total Tickets Imprimés:',
+              style: pw.TextStyle(fontSize: 20)),
+          pw.Text('${((infoVenteTicket.value.nbTicketImpEspece as int?) ?? 0) + (int.tryParse(infoVenteTicket.value.nbTicketImpFlzmny as String? ?? '0') ?? 0)} FCFA',
+              style: pw.TextStyle(fontSize: 20)),
         ],
       ),
       pw.Row(
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         children: [
-          pw.Text('Total Tickets Numériques:'),
-          pw.Text('${(infoVenteTicket.value.nbTicketNumEspece as int? ?? 0) + (int.tryParse(infoVenteTicket.value.nbTicketNumFlztmny as String? ?? '0') ?? 0)} FCFA'),
+          pw.Text('Total Tickets Numériques:',
+              style: pw.TextStyle(fontSize: 20)),
+          pw.Text('${(infoVenteTicket.value.nbTicketNumEspece as int? ?? 0) + (int.tryParse(infoVenteTicket.value.nbTicketNumFlztmny as String? ?? '0') ?? 0)} FCFA',
+              style: pw.TextStyle(fontSize: 20)),
         ],
       ),
       pw.Divider(),
@@ -502,9 +506,9 @@ pw.Widget _buildFinancialSummary() {
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         children: [
           pw.Text('Montant Total (Espèces):',
-              style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+              style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 20)),
           pw.Text('${(num.tryParse(recapBusEspece.value.totalMontantTicketImp ?? '0') ?? 0) + (num.tryParse(recapBusEspece.value.totalMontantTicketNum ?? '0') ?? 0)} FCFA',
-              style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+              style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 20)),
         ],
       ),
     ],
@@ -517,11 +521,11 @@ pw.Widget _buildFooter() {
     child: pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.end,
       children: [
-        pw.Text('Généré le: ${DateFormat('dd/MM/yyyy HH:mm').format(DateTime.now())}'),
-        pw.Text('Agent: ${storage.read('user_name') ?? ''}'),
+        pw.Text('Généré le: ${DateFormat('dd/MM/yyyy HH:mm').format(DateTime.now())}', style: pw.TextStyle(fontSize: 20)),
+        pw.Text('Agent: ${storage.read('user_name') ?? ''}', style: pw.TextStyle(fontSize: 20)),
         pw.SizedBox(height: 20),
         pw.Text('Signature:',
-            style: pw.TextStyle(fontStyle: pw.FontStyle.italic)),
+            style: pw.TextStyle(fontStyle: pw.FontStyle.italic, fontSize: 20)),
         pw.Container(
           height: 30,
           width: 100,
@@ -540,8 +544,8 @@ pw.Widget _headerCell(String text) {
       child: pw.Text(text,
           style: pw.TextStyle(
               fontWeight: pw.FontWeight.bold,
-              color: PdfColors.white)),
-      color: PdfColors.blue700,
+              color: PdfColors.black, fontSize: 25)),
+      color: PdfColors.white,
     ),
   );
 }
@@ -552,7 +556,7 @@ pw.Widget _dataCell(String text) {
     child: pw.Text(
       text,
       textAlign: pw.TextAlign.left,
-      style: pw.TextStyle(fontSize: 10),
+      style: pw.TextStyle(fontSize: 25),
     ),
   );
 }
