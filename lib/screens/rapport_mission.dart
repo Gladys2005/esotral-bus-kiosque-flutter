@@ -11,15 +11,19 @@ class RapportMissionScreen extends StatelessWidget {
     return Scaffold(
       appBar: _buildAppBar(),
       floatingActionButton: Obx((){
-      return  (controller.hasRapport.value) ? FloatingActionButton.extended(
-        onPressed: () {
-          // controller.genererRapport();
-          controller.imprimerRapport();
-        },
-        backgroundColor: Coloors.primaryColor,
-        icon: const Icon(Icons.picture_as_pdf, color: Colors.white),
-        label: const Text('Générer PDF', style: TextStyle(color: Colors.white)),
-      ): FloatingActionButton(backgroundColor: Color(0x00000000), onPressed: () { Get.back(); },);
+      return  Visibility(
+        visible: controller.hasRapport.value,
+          child:  FloatingActionButton.extended(
+            onPressed: () {
+              // controller.genererRapport();
+              controller.imprimerRapport();
+            },
+            backgroundColor: Coloors.primaryColor,
+            icon: const Icon(Icons.picture_as_pdf, color: Colors.white),
+            label: const Text('Générer PDF', style: TextStyle(color: Colors.white)),
+
+        )
+      );
       }),
       body: Obx(() {
         if (controller.isLoading.value) {
