@@ -1,0 +1,394 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+This file is used by the publish/package process of your Web project. You can customize the behavior of this process
+by editing this MSBuild file. In order to learn more about this please visit http://go.microsoft.com/fwlink/?LinkID=208121. 
+-->
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <TimeStampOfAssociatedLegacyPublishXmlFile />
+    <_PublishTargetUrl>C:\inetpub\wwwroot\SOTRALWEAPI</_PublishTargetUrl>
+  </PropertyGroup>
+  <ItemGroup>
+    <File Include="Areas/HelpPage/HelpPage.css">
+      <publishTime>06/09/2023 11:34:13</publishTime>
+    </File>
+    <File Include="Areas/HelpPage/Views/Help/Api.cshtml">
+      <publishTime>06/09/2023 11:34:13</publishTime>
+    </File>
+    <File Include="Areas/HelpPage/Views/Help/DisplayTemplates/ApiGroup.cshtml">
+      <publishTime>06/09/2023 11:34:13</publishTime>
+    </File>
+    <File Include="Areas/HelpPage/Views/Help/DisplayTemplates/HelpPageApiModel.cshtml">
+      <publishTime>06/09/2023 11:34:13</publishTime>
+    </File>
+    <File Include="Areas/HelpPage/Views/Help/DisplayTemplates/ImageSample.cshtml">
+      <publishTime>06/09/2023 11:34:13</publishTime>
+    </File>
+    <File Include="Areas/HelpPage/Views/Help/DisplayTemplates/InvalidSample.cshtml">
+      <publishTime>06/09/2023 11:34:13</publishTime>
+    </File>
+    <File Include="Areas/HelpPage/Views/Help/DisplayTemplates/Parameters.cshtml">
+      <publishTime>06/09/2023 11:34:13</publishTime>
+    </File>
+    <File Include="Areas/HelpPage/Views/Help/DisplayTemplates/Samples.cshtml">
+      <publishTime>06/09/2023 11:34:13</publishTime>
+    </File>
+    <File Include="Areas/HelpPage/Views/Help/DisplayTemplates/TextSample.cshtml">
+      <publishTime>06/09/2023 11:34:13</publishTime>
+    </File>
+    <File Include="Areas/HelpPage/Views/Help/Index.cshtml">
+      <publishTime>06/09/2023 11:34:13</publishTime>
+    </File>
+    <File Include="Areas/HelpPage/Views/Shared/_Layout.cshtml">
+      <publishTime>06/09/2023 11:34:13</publishTime>
+    </File>
+    <File Include="Areas/HelpPage/Views/Web.config">
+      <publishTime>06/09/2023 11:34:13</publishTime>
+    </File>
+    <File Include="Areas/HelpPage/Views/_ViewStart.cshtml">
+      <publishTime>06/09/2023 11:34:11</publishTime>
+    </File>
+    <File Include="bin/Antlr3.Runtime.dll">
+      <publishTime>06/09/2023 11:34:14</publishTime>
+    </File>
+    <File Include="bin/Microsoft.Web.Infrastructure.dll">
+      <publishTime>06/09/2023 11:34:13</publishTime>
+    </File>
+    <File Include="bin/Newtonsoft.Json.dll">
+      <publishTime>06/09/2023 11:34:11</publishTime>
+    </File>
+    <File Include="bin/RestSharp.dll">
+      <publishTime>07/11/2023 10:56:37</publishTime>
+    </File>
+    <File Include="bin/SotralWebApi.dll">
+      <publishTime>01/27/2026 22:12:10</publishTime>
+    </File>
+    <File Include="bin/System.Net.Http.Formatting.dll">
+      <publishTime>06/09/2023 11:34:13</publishTime>
+    </File>
+    <File Include="bin/System.Web.Helpers.dll">
+      <publishTime>06/09/2023 11:34:13</publishTime>
+    </File>
+    <File Include="bin/System.Web.Http.dll">
+      <publishTime>06/09/2023 11:34:13</publishTime>
+    </File>
+    <File Include="bin/System.Web.Http.WebHost.dll">
+      <publishTime>06/09/2023 11:34:13</publishTime>
+    </File>
+    <File Include="bin/System.Web.Mvc.dll">
+      <publishTime>06/09/2023 11:34:13</publishTime>
+    </File>
+    <File Include="bin/System.Web.Optimization.dll">
+      <publishTime>06/09/2023 11:34:13</publishTime>
+    </File>
+    <File Include="bin/System.Web.Razor.dll">
+      <publishTime>06/09/2023 11:34:13</publishTime>
+    </File>
+    <File Include="bin/System.Web.WebPages.Deployment.dll">
+      <publishTime>06/09/2023 11:34:13</publishTime>
+    </File>
+    <File Include="bin/System.Web.WebPages.dll">
+      <publishTime>06/09/2023 11:34:13</publishTime>
+    </File>
+    <File Include="bin/System.Web.WebPages.Razor.dll">
+      <publishTime>06/09/2023 11:34:13</publishTime>
+    </File>
+    <File Include="bin/WebGrease.dll">
+      <publishTime>06/09/2023 11:34:14</publishTime>
+    </File>
+    <File Include="Content/bootstrap.css">
+      <publishTime>06/09/2023 11:34:11</publishTime>
+    </File>
+    <File Include="Content/bootstrap.min.css">
+      <publishTime>06/09/2023 11:34:11</publishTime>
+    </File>
+    <File Include="Content/Site.css">
+      <publishTime>06/09/2023 11:34:11</publishTime>
+    </File>
+    <File Include="Controllers/AchatTicketNumController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/ActivationDesactivationController.cs">
+      <publishTime>11/12/2023 14:09:04</publishTime>
+    </File>
+    <File Include="Controllers/AddFraudTicketImpController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/AddFraudTicketNumController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/AddPassengerController.cs">
+      <publishTime>11/06/2023 15:10:39</publishTime>
+    </File>
+    <File Include="Controllers/AddPuceController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/CallBackController.cs">
+      <publishTime>01/09/2023 12:54:33</publishTime>
+    </File>
+    <File Include="Controllers/ConnexionLoginByPuceController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/ConnexionLoginByTelephoneController.cs">
+      <publishTime>04/10/2024 10:12:30</publishTime>
+    </File>
+    <File Include="Controllers/ConnexionLoginController.cs">
+      <publishTime>09/06/2023 20:07:35</publishTime>
+    </File>
+    <File Include="Controllers/ConnexionLogOutController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/ConnexionScanBadgeController.cs">
+      <publishTime>10/06/2023 08:55:57</publishTime>
+    </File>
+    <File Include="Controllers/ControlTicketController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/ControlTicketNumController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/EndCourseController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/EndMissionController.cs">
+      <publishTime>11/06/2023 12:54:00</publishTime>
+    </File>
+    <File Include="Controllers/EndMissionKiosqueController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/GetAllInfoKiosqueController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/GetAmountEspeceByAgentController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/GetBusController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/GetCourseParticipantsController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/GetDouchetteController.cs">
+      <publishTime>11/06/2023 11:36:46</publishTime>
+    </File>
+    <File Include="Controllers/GetFirstCourseController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/GetFirstMissionBusController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/GetFirstMissionBusDetailController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/GetFirstMissionKiosqueController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/GetInfoAllBusController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/GetInfoByPaymentIdController.cs">
+      <publishTime>01/09/2023 12:44:08</publishTime>
+    </File>
+    <File Include="Controllers/GetInfoByVenteTicketController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/GetInfoByVenteTicketKiosqueController.cs">
+      <publishTime>02/08/2023 08:38:45</publishTime>
+    </File>
+    <File Include="Controllers/GetInfoUssdController.cs">
+      <publishTime>04/10/2024 10:12:30</publishTime>
+    </File>
+    <File Include="Controllers/GetKiosqueController.cs">
+      <publishTime>04/07/2023 15:02:24</publishTime>
+    </File>
+    <File Include="Controllers/GetLastCourseController.cs">
+      <publishTime>04/07/2023 15:23:57</publishTime>
+    </File>
+    <File Include="Controllers/GetLastMissionBusController.cs">
+      <publishTime>05/07/2023 12:58:48</publishTime>
+    </File>
+    <File Include="Controllers/GetLastMissionKiosqueController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/GetListCourseByPuceInDatesController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/GetListLigneByTypeLigneController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/GetListMovementController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/GetListpaiementsNonValidesController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/GetListPurchaseByClientController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/GetNbrePucesLieesAgentController.cs">
+      <publishTime>02/01/2024 11:25:01</publishTime>
+    </File>
+    <File Include="Controllers/GetPassagerController.cs">
+      <publishTime>11/06/2023 21:31:15</publishTime>
+    </File>
+    <File Include="Controllers/GetPhoneNumberByPuceController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/GetRemainingTicketNumberController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/GetTagIdController.cs">
+      <publishTime>07/07/2023 19:53:16</publishTime>
+    </File>
+    <File Include="Controllers/GetTicketInfoByCourseController.cs">
+      <publishTime>01/09/2023 10:26:18</publishTime>
+    </File>
+    <File Include="Controllers/GetTodayListCoursesController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/GetTodayListMissionBusController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/GetTodayListMissionKiosqueController.cs">
+      <publishTime>04/10/2024 10:12:30</publishTime>
+    </File>
+    <File Include="Controllers/GetTypeLigneController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/GetTypePieceIdentiteController.cs">
+      <publishTime>12/06/2023 09:30:17</publishTime>
+    </File>
+    <File Include="Controllers/GetUserInfoByPhoneController.cs">
+      <publishTime>02/01/2024 11:59:19</publishTime>
+    </File>
+    <File Include="Controllers/GetUserInfoByPuceController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/HomeController.cs">
+      <publishTime>09/06/2023 11:34:11</publishTime>
+    </File>
+    <File Include="Controllers/InitReclamationPaiementController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/ListeReclamationsController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/ListParcController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/ModificationInfoClientByPuceController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/PaiementLitigeController.cs">
+      <publishTime>01/09/2023 12:43:08</publishTime>
+    </File>
+    <File Include="Controllers/RecordFraudUserController.cs">
+      <publishTime>05/07/2023 06:48:47</publishTime>
+    </File>
+    <File Include="Controllers/RemplacementPuceController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/ResetPasswordAgentController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/ResetPasswordController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/SetBusArrivalController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/SetBusDepartureController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/SetPhoneNumberController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/StartCourseController.cs">
+      <publishTime>04/09/2023 09:45:39</publishTime>
+    </File>
+    <File Include="Controllers/StartMissionKiosqueController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/ValidTicketController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/ValidTicketNumController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/ValuesController.cs">
+      <publishTime>09/06/2023 11:34:11</publishTime>
+    </File>
+    <File Include="Controllers/VenteTicketImpController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="Controllers/VenteTicketNumController.cs">
+      <publishTime>01/01/0001 00:00:00</publishTime>
+    </File>
+    <File Include="favicon.ico">
+      <publishTime>06/09/2023 11:34:11</publishTime>
+    </File>
+    <File Include="fonts/glyphicons-halflings-regular.eot">
+      <publishTime>06/09/2023 11:34:11</publishTime>
+    </File>
+    <File Include="fonts/glyphicons-halflings-regular.svg">
+      <publishTime>06/09/2023 11:34:11</publishTime>
+    </File>
+    <File Include="fonts/glyphicons-halflings-regular.ttf">
+      <publishTime>06/09/2023 11:34:11</publishTime>
+    </File>
+    <File Include="fonts/glyphicons-halflings-regular.woff">
+      <publishTime>06/09/2023 11:34:11</publishTime>
+    </File>
+    <File Include="Global.asax">
+      <publishTime>06/09/2023 11:34:11</publishTime>
+    </File>
+    <File Include="packages.config">
+      <publishTime>09/23/2023 09:27:28</publishTime>
+    </File>
+    <File Include="Scripts/bootstrap.js">
+      <publishTime>06/09/2023 11:34:11</publishTime>
+    </File>
+    <File Include="Scripts/bootstrap.min.js">
+      <publishTime>06/09/2023 11:34:11</publishTime>
+    </File>
+    <File Include="Scripts/jquery-1.10.2.js">
+      <publishTime>06/09/2023 11:34:11</publishTime>
+    </File>
+    <File Include="Scripts/jquery-1.10.2.min.js">
+      <publishTime>06/09/2023 11:34:11</publishTime>
+    </File>
+    <File Include="Scripts/jquery-1.10.2.min.map">
+      <publishTime>06/09/2023 11:34:11</publishTime>
+    </File>
+    <File Include="Scripts/modernizr-2.6.2.js">
+      <publishTime>06/09/2023 11:34:13</publishTime>
+    </File>
+    <File Include="Scripts/respond.js">
+      <publishTime>06/09/2023 11:34:14</publishTime>
+    </File>
+    <File Include="Scripts/respond.min.js">
+      <publishTime>06/09/2023 11:34:14</publishTime>
+    </File>
+    <File Include="Scripts/_references.js">
+      <publishTime>06/09/2023 11:34:13</publishTime>
+    </File>
+    <File Include="Views/Home/Index.cshtml">
+      <publishTime>06/09/2023 11:34:11</publishTime>
+    </File>
+    <File Include="Views/Shared/Error.cshtml">
+      <publishTime>06/09/2023 11:34:11</publishTime>
+    </File>
+    <File Include="Views/Shared/_Layout.cshtml">
+      <publishTime>06/09/2023 11:34:11</publishTime>
+    </File>
+    <File Include="Views/Web.config">
+      <publishTime>06/09/2023 11:34:11</publishTime>
+    </File>
+    <File Include="Views/_ViewStart.cshtml">
+      <publishTime>06/09/2023 11:34:11</publishTime>
+    </File>
+    <File Include="Web.config">
+      <publishTime>01/24/2026 10:49:45</publishTime>
+    </File>
+  </ItemGroup>
+</Project>

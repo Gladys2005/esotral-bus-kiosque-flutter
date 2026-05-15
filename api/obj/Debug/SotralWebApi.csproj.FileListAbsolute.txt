@@ -1,0 +1,68 @@
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\SotralWebApi.dll.config
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\SotralWebApi.dll
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\SotralWebApi.pdb
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\Antlr3.Runtime.dll
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\Microsoft.Web.Infrastructure.dll
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\Newtonsoft.Json.dll
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\RestSharp.dll
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\System.Net.Http.Formatting.dll
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\System.Web.Helpers.dll
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\System.Web.Http.dll
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\System.Web.Http.WebHost.dll
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\System.Web.Mvc.dll
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\System.Web.Optimization.dll
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\System.Web.Razor.dll
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\System.Web.WebPages.Deployment.dll
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\System.Web.WebPages.dll
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\System.Web.WebPages.Razor.dll
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\WebGrease.dll
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\RestSharp.xml
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\Newtonsoft.Json.xml
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\System.Net.Http.Formatting.xml
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\System.Web.Helpers.xml
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\System.Web.Http.xml
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\System.Web.Http.WebHost.xml
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\System.Web.Mvc.xml
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\System.Web.Optimization.xml
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\System.Web.Razor.xml
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\System.Web.WebPages.xml
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\System.Web.WebPages.Deployment.xml
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\System.Web.WebPages.Razor.xml
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\bin\Antlr3.Runtime.pdb
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\obj\Debug\SotralWebApi.csprojResolveAssemblyReference.cache
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\obj\Debug\SotralWebApi.dll
+C:\Users\vskwa\documents\visual studio 2013\Projects\SotralWebApi\SotralWebApi\obj\Debug\SotralWebApi.pdb
+E:\SotralWebApi\SotralWebApi\bin\SotralWebApi.dll.config
+E:\SotralWebApi\SotralWebApi\bin\SotralWebApi.dll
+E:\SotralWebApi\SotralWebApi\bin\SotralWebApi.pdb
+E:\SotralWebApi\SotralWebApi\bin\Antlr3.Runtime.dll
+E:\SotralWebApi\SotralWebApi\bin\Microsoft.Web.Infrastructure.dll
+E:\SotralWebApi\SotralWebApi\bin\Newtonsoft.Json.dll
+E:\SotralWebApi\SotralWebApi\bin\RestSharp.dll
+E:\SotralWebApi\SotralWebApi\bin\System.Net.Http.Formatting.dll
+E:\SotralWebApi\SotralWebApi\bin\System.Web.Helpers.dll
+E:\SotralWebApi\SotralWebApi\bin\System.Web.Http.dll
+E:\SotralWebApi\SotralWebApi\bin\System.Web.Http.WebHost.dll
+E:\SotralWebApi\SotralWebApi\bin\System.Web.Mvc.dll
+E:\SotralWebApi\SotralWebApi\bin\System.Web.Optimization.dll
+E:\SotralWebApi\SotralWebApi\bin\System.Web.Razor.dll
+E:\SotralWebApi\SotralWebApi\bin\System.Web.WebPages.Deployment.dll
+E:\SotralWebApi\SotralWebApi\bin\System.Web.WebPages.dll
+E:\SotralWebApi\SotralWebApi\bin\System.Web.WebPages.Razor.dll
+E:\SotralWebApi\SotralWebApi\bin\WebGrease.dll
+E:\SotralWebApi\SotralWebApi\bin\RestSharp.xml
+E:\SotralWebApi\SotralWebApi\bin\Newtonsoft.Json.xml
+E:\SotralWebApi\SotralWebApi\bin\System.Net.Http.Formatting.xml
+E:\SotralWebApi\SotralWebApi\bin\System.Web.Helpers.xml
+E:\SotralWebApi\SotralWebApi\bin\System.Web.Http.xml
+E:\SotralWebApi\SotralWebApi\bin\System.Web.Http.WebHost.xml
+E:\SotralWebApi\SotralWebApi\bin\System.Web.Mvc.xml
+E:\SotralWebApi\SotralWebApi\bin\System.Web.Optimization.xml
+E:\SotralWebApi\SotralWebApi\bin\System.Web.Razor.xml
+E:\SotralWebApi\SotralWebApi\bin\System.Web.WebPages.xml
+E:\SotralWebApi\SotralWebApi\bin\System.Web.WebPages.Deployment.xml
+E:\SotralWebApi\SotralWebApi\bin\System.Web.WebPages.Razor.xml
+E:\SotralWebApi\SotralWebApi\bin\Antlr3.Runtime.pdb
+E:\SotralWebApi\SotralWebApi\obj\Debug\SotralWebApi.csprojResolveAssemblyReference.cache
+E:\SotralWebApi\SotralWebApi\obj\Debug\SotralWebApi.dll
+E:\SotralWebApi\SotralWebApi\obj\Debug\SotralWebApi.pdb
