@@ -224,6 +224,8 @@ class PuceManageController extends GetxController {
       if (!isScanningQR.value || scanData.code == null || scanData.code!.isEmpty) return;
 
       isScanningQR.value = false;
+      final thePrefix = "http://85.31.239.158:9090/qr_code/";
+      scanData.code!.replaceAll(thePrefix, "");
 
       try {
         getPuceByNumPuce(numPuceUser: scanData.code!).then((value){

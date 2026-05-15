@@ -362,7 +362,7 @@ class _VenteKiosqueScreenState extends State<VenteKiosqueScreen> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Coloors.primaryColor,
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 20, vertical: 15),
+                              horizontal: 10, vertical: 15),
                         ),
                         child: const Text(
                           "Réimprimer",
@@ -404,6 +404,8 @@ class _VenteKiosqueScreenState extends State<VenteKiosqueScreen> {
     qrController.scannedDataStream.listen((scanData) {
       if (scanData.code != null) {
         if (!mounted) return;
+        final thePrefix = "http://85.31.239.158:9090/qr_code/";
+        scanData.code!.replaceAll(thePrefix, "");
         setState(() => isCameraPaused = true);
         
         // Vérifier si le code QR correspond à une puce déjà connue

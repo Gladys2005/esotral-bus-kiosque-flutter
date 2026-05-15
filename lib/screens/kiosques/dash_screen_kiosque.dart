@@ -100,6 +100,7 @@ class _DashScreenKiosqueState extends State<DashScreenKiosque> {
   void _showLogoutConfirmationDialog(BuildContext context) {
     showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (context) => AlertDialog(
         title: const Text("Déconnexion"),
         content: const Text("Êtes-vous sûr de vouloir vous déconnecter ?"),

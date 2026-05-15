@@ -380,6 +380,7 @@ class DashboardScreen extends StatelessWidget {
     // Affiche la boîte de dialogue de confirmation
     showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (context) {
         return AlertDialog(
           title: const Text("Confirmer le démarrage"),
@@ -413,6 +414,7 @@ class DashboardScreen extends StatelessWidget {
   void _showLogoutConfirmationDialog(BuildContext context) {
     showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (context) {
         return AlertDialog(
           title: const Text("Déconnexion"),
@@ -439,6 +441,7 @@ class DashboardScreen extends StatelessWidget {
   void _showFullLogoutConfirmationDialog(BuildContext context) {
     showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (context) {
         return AlertDialog(
           title: const Text("Recommencer"),

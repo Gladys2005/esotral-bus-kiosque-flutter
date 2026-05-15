@@ -6,6 +6,7 @@ import 'package:esotralticket/models/academic_year.dart';
 import 'package:esotralticket/models/client.dart';
 import 'package:esotralticket/models/kiosque_data.dart';
 import 'package:esotralticket/models/mission_kiosque.dart';
+import 'package:esotralticket/models/rapportMission.dart';
 import 'package:esotralticket/models/typeLigne.dart';
 import 'package:esotralticket/screens/intro_screen.dart';
 import 'package:esotralticket/screens/kiosques/dash_screen_kiosque.dart';
@@ -45,6 +46,8 @@ class DashKiosqueController extends GetxController {
   var phoneNumber = "".obs;
   var hasRapport = false.obs;
   var fromQr = false.obs;
+  var infoNbSold = Rxn<InfoVenteTicket>();
+  var infoMtSold = Rxn<RapportMissionEspece>();
 
   Rxn<TypeLigne> selectedLigne = Rxn<TypeLigne>();
 
@@ -84,7 +87,7 @@ class DashKiosqueController extends GetxController {
     fetchAvailableLignes();
     loadUserData();
     recupLastKiosqueMissions();
-    fetchKiosqueAndMissionData(kiosqueId: storage.read('kiosque_id'));
+    fetchKiosqueAndMissionData(kiosqueId: storage.read('kiosque_id')).then((value) => fetchSmallRecap());
   }
 
   void loadUserData() {
@@ -98,6 +101,7 @@ class DashKiosqueController extends GetxController {
       getKiosque(kiosqueId: kiosqueId),
       fetchFirstMissionKiosque(kiosqueId: kiosqueId),
     ]);
+
   }
 
   Future<void> getKiosque({required String kiosqueId}) async {
@@ -148,6 +152,26 @@ class DashKiosqueController extends GetxController {
       },
     );
   }
+
+
+  Future<void> fetchSmallRecap() async {
+    await Future.wait(
+      [
+        getInfoVenteTicket(courseId:"", missionDetailId: "",
+                          agentId: storage.read('bt_user_id'),
+                          missionKiosqueDetailId: firstMissionData.value!.id!),
+        getRapportMissionEspece(courseId:"", missionDetailId: "",
+                          agentId: storage.read('bt_user_id'),
+                          missionKiosqueDetailId: firstMissionData.value!.id!)
+      ]
+    ).then((valueList){
+      if (valueList.length == 2){
+        infoNbSold.value = (valueList[0]) as InfoVenteTicket;
+        infoMtSold.value = (valueList[1]) as RapportMissionEspece;
+      }
+    });
+  }
+
 
   String formatStringWithSpaces(String input, int chunkSize) {
     List<String> chunks = [];
@@ -422,9 +446,11 @@ class DashKiosqueController extends GetxController {
       final response = await http.post(url);
       if (response.statusCode == 200) {
         final Map<String, dynamic> data = json.decode(response.body);
+        print("tagId = $tagId getUserInfoByPuce ${data}");
 
         if (data['Data'] is List && data['Data'].isNotEmpty) {
-          
+          Fluttertoast.showToast(msg: data['Data'].toString());
+          print("getUserInfoByPuce ${data['Data'][0]}");
           client.value = Client.fromJson(data['Data'][0]);
           // numeroTelephone.value = client.value?.numeroPhone ?? '';
           isGetClientData.value = true;
@@ -442,7 +468,7 @@ class DashKiosqueController extends GetxController {
     } catch (e) {
       // Log the error and handle it
       isGetClientData.value = false;
-      print("Error fetching user details: $e");
+      print("Error fetching user details: pppp$e");
     }
   }
 
@@ -450,7 +476,7 @@ class DashKiosqueController extends GetxController {
     try {
       // Obtenir le tagId
       String tagIdValue = await getTagId(numeroPuce: numero);
-      log(tagIdValue);
+      log("tagIdValue $tagIdValue");
       newTag.value = tagIdValue;
       tagId.value = tagIdValue;
       
@@ -544,6 +570,85 @@ class DashKiosqueController extends GetxController {
       isLoading(false);
     }
   }
+
+
+  Future<RapportMissionEspece> getRapportMissionEspece({
+    required String missionDetailId,
+    required String courseId,
+    required String agentId,
+    required String missionKiosqueDetailId
+  }) async {
+    final baseUri = Uri.parse(Urls.getAmountEspeceByAgent);
+
+    final uri = baseUri.replace(
+      queryParameters: {
+        "course_id": courseId,
+        "mission_detail_id": missionDetailId,
+        "agent_id": agentId,
+        "mission_kiosque_detail_id": missionKiosqueDetailId
+      },
+    );
+
+    final response = await http.post(
+      uri,
+      headers: {
+        "Content-Type": "application/json",
+      },
+    );
+
+    if (response.statusCode == 200) {
+      final data = json.decode(response.body);
+
+      if (data['Data'] is List && data['Data'].isNotEmpty) {
+        final valueData = data['Data'][0];
+        return RapportMissionEspece.fromJson(valueData);
+      } else {
+        return RapportMissionEspece(agentId: agentId, nbTicketImp: "0", totalMontantTicketImp: "0", nbTicketNum: "0", totalMontantTicketNum: "0", nbPaiementFraude: "0", totalMontantPaiementFraude: "0");
+      }
+    } else {
+      throw Exception('Failed to load ticket info');
+    }
+  }
+
+  Future<InfoVenteTicket> getInfoVenteTicket({
+    required String missionDetailId,
+    required String courseId,
+    required String agentId,
+    required String missionKiosqueDetailId
+  }) async {
+    final baseUri = Uri.parse(Urls.getInfoByVenteTicketBus); // c'est fait expres
+
+    final uri = baseUri.replace(
+      queryParameters: {
+        "course_id": courseId,
+        "mission_detail_id": missionDetailId,
+        "agent_id": agentId,
+        "mission_kiosque_detail_id": missionKiosqueDetailId
+      },
+    );
+
+    final response = await http.post(
+      uri,
+      headers: {
+        "Content-Type": "application/json",
+      },
+    );
+
+    if (response.statusCode == 200) {
+      final data = json.decode(response.body);
+
+      if (data['Data'] is List && data['Data'].isNotEmpty) {
+        final valueData = data['Data'][0];
+        return InfoVenteTicket.fromJson(valueData);
+      } else {
+        return InfoVenteTicket(typeLigne: "0", nbTicketImpEspece: "0", nbTicketImpFlzmny: "0", nbTicketNumEspece: "0", nbTicketNumFlztmny: "0");
+      }
+    } else {
+      throw Exception('Failed to load ticket info');
+    }
+  }
+
+
 
   @override
   void dispose() {

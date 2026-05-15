@@ -46,12 +46,14 @@ class LiaisonPuceController extends GetxController {
 
   Future<bool> getPuceByTagId({required String tagId}) async {
     bool result = false;
+
     await _makeHttpRequest(
         uri: Uri.parse(Urls.getPuceByTagId).replace(
           queryParameters: {"tag_id": tagId},
         ),
         onSuccess: (data) {
           if (data['Data'] is List && data['Data'].isNotEmpty) {
+            print("getPuceByTagId => $data");
             result = true;
           } else {
             result = false;
@@ -259,7 +261,8 @@ class LiaisonPuceController extends GetxController {
         onSuccess(data);
       } else {
         requestStatus.value = 'Erreur serveur : ${response.statusCode}';
-        showSnackbar('Erreur serveur', 'Code : ${response.statusCode}');
+        log("Message : ${response.body}");
+        showSnackbar('Erreur serveur', 'Code : ${response.statusCode}\nMessage : ${response.body}');
       }
     } catch (e) {
       requestStatus.value = 'Erreur : $e';

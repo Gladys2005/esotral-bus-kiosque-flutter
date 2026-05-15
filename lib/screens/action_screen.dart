@@ -217,6 +217,7 @@ class ActionScreen extends StatelessWidget {
   void _showLogoutConfirmationDialog(BuildContext context) {
     showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (context) {
         return AlertDialog(
           title: const Text("Déconnexion"),
@@ -330,6 +331,7 @@ class ActionScreen extends StatelessWidget {
 
     showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (BuildContext context) {
         return AlertDialog(
           title: const Text("Passer au contrôle"),
@@ -394,6 +396,7 @@ void _showEndCourseDialog(BuildContext context, DashController controller) {
 
   showDialog(
     context: context,
+    barrierDismissible: false,
     builder: (context) {
       return AlertDialog(
         title: const Text("Finir la course"),

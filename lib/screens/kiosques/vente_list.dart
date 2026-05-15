@@ -12,7 +12,7 @@ class ListeVenteKiosqueScreen extends StatelessWidget {
       Get.find<DashKiosqueController>();
   final storage = GetStorage();
 
-  ListeVenteKiosqueScreen({
+   ListeVenteKiosqueScreen({
     super.key,
   }) {
     _fetchVentes();

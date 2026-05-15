@@ -114,10 +114,11 @@ class _VenteScreenState extends State<VenteScreen> {
                       : const Text(""),
 
                   // Type de ligne
-                  const Text(
-                    "Type de ligne",
+                  Text(
+                    "Type de ligne : ${venteController.selectedLigne.value?.libelle ?? ""}",
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
+                  /*
                   DropdownButtonFormField<TypeLigne>(
                     value: venteController.selectedLigne.value,
                     hint: const Text('Sélectionner une ligne'),
@@ -138,6 +139,8 @@ class _VenteScreenState extends State<VenteScreen> {
                           EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     ),
                   ),
+
+                   */
                   const SizedBox(height: 10),
 
                   // Montant du ticket
@@ -325,7 +328,7 @@ class _VenteScreenState extends State<VenteScreen> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Coloors.primaryColor,
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 20, vertical: 15),
+                              horizontal: 10, vertical: 15),
                         ),
                         child: const Text(
                           "Nouvelle vente",
@@ -352,7 +355,7 @@ class _VenteScreenState extends State<VenteScreen> {
                               ? Colors.grey
                               : Coloors.primaryColor,
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 20, vertical: 15),
+                              horizontal: 10, vertical: 15),
                         ),
                         child: venteController.isLoading.value
                             ? const CircularProgressIndicator(

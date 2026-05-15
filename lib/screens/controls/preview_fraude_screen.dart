@@ -167,6 +167,7 @@ class PreviewFraudScreen extends StatelessWidget {
   Future<bool?> _showExitConfirmation(BuildContext context) async {
     return showDialog<bool>(
       context: context,
+      barrierDismissible: false,
       builder: (BuildContext context) {
         return AlertDialog(
           title: const Text("Confirmation"),

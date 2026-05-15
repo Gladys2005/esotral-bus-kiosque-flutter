@@ -11,14 +11,12 @@ import 'package:esotralticket/controllers/dash_kiosque_controller.dart';
 import 'package:esotralticket/models/typeLigne.dart';
 import 'package:intl/intl.dart';
 
-
 class NewPuceKiosqueScreen extends StatefulWidget {
   const NewPuceKiosqueScreen({super.key});
 
   @override
   _NewPuceKiosqueScreenState createState() => _NewPuceKiosqueScreenState();
 }
-
 
 class _NewPuceKiosqueScreenState extends State<NewPuceKiosqueScreen> {
   final DashKiosqueController controller = Get.find<DashKiosqueController>();
@@ -57,7 +55,17 @@ class _NewPuceKiosqueScreenState extends State<NewPuceKiosqueScreen> {
           nameController.text = client.nom ?? '';
           surnameController.text = client.prenoms ?? '';
           paymentIdController.text = client.numeroCarteEtudiant ?? '';
-          expiryDateController.text = client.dateExpiration ?? '';
+
+          if (client.dateExpiration != null) {
+            final dtExp = client.dateExpiration!.replaceAll(RegExp('-|/+'), "");
+            //print("dtExp = $dtExp \n ${client.dateExpiration!}");
+            expiryDateController.text =
+                "${dtExp.substring(6, 8)}/"
+                "${dtExp.substring(4, 6)}/"
+                "${dtExp.substring(0, 4)}";
+          } else {
+            expiryDateController.text = '';
+          }
         });
       }
     });
@@ -69,15 +77,17 @@ class _NewPuceKiosqueScreenState extends State<NewPuceKiosqueScreen> {
       nameController,
       surnameController,
       paymentIdController,
-      expiryDateController
+      expiryDateController,
     ]) {
       controller.addListener(_validateForm);
     }
 
     phoneController.addListener(() async {
       if (phoneController.text.length == 8) {
-        bool isPhoneAvailable = await puceController.getUserInfoByPhone(numeroPhone: phoneController.text, tagId: controller.tagId.value);
-        log("${controller.fromQr.value}");
+        bool isPhoneAvailable = await puceController.getUserInfoByPhone(
+          numeroPhone: phoneController.text,
+          tagId: controller.tagId.value,
+        );
         if (isPhoneAvailable == true && controller.fromQr.value == false) {
           _showPhoneExistsDialog();
         }
@@ -88,10 +98,13 @@ class _NewPuceKiosqueScreenState extends State<NewPuceKiosqueScreen> {
   void _validateForm() {
     if (!mounted) return;
     setState(() {
-      isFormValid = phoneController.text.isNotEmpty &&
+      isFormValid =
+          phoneController.text.isNotEmpty &&
+          (phoneController.text.length >= 8) &&
           nameController.text.isNotEmpty &&
           surnameController.text.isNotEmpty &&
           controller.tagId.value.isNotEmpty &&
+          controller.newTag.value != "0" &&
           (!_isEstudiantine() ||
               (paymentIdController.text.isNotEmpty &&
                   expiryDateController.text.isNotEmpty));
@@ -101,12 +114,14 @@ class _NewPuceKiosqueScreenState extends State<NewPuceKiosqueScreen> {
   void _showPhoneExistsDialog() {
     showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (BuildContext context) {
         return AlertDialog(
           title: Text("Numéro de téléphone existant"),
-          content: Text("Le numéro de téléphone appartient à un autre utilisateur."),
+          content: Text(
+            "Le numéro de téléphone appartient à un autre utilisateur.",
+          ),
           actions: [
-            
             TextButton(
               child: const Text("OK"),
               onPressed: () {
@@ -140,23 +155,30 @@ class _NewPuceKiosqueScreenState extends State<NewPuceKiosqueScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Obx(() {
-                      if(controller.newTag.value == "0"){
-                        return Text("Puce non activée", style: const TextStyle(
+                      if (controller.newTag.value == "0") {
+                        return Text(
+                          "Puce non reconnue",
+                          style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: Colors.red));
+                            color: Colors.red,
+                          ),
+                        );
                       }
-                        return Text("TAG ID Puce : ${controller.newTag}",
-                            style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.black87));
-                      }
-                    ),
+                      return Text(
+                        "TAG ID Puce : ${controller.newTag}",
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
+                        ),
+                      );
+                    }),
                     _buildDropdownField(
                       label: "Profil",
                       value: controller.selectedLigne.value,
-                      items: controller.availableLignes,
+                      items: controller.availableLignes.toList()
+                        ..sort((a, b) => int.parse(b.id) - int.parse(a.id)),
                       onChanged: (value) {
                         controller.selectedLigne.value = value!;
                         if (!_isEstudiantine()) {
@@ -166,9 +188,21 @@ class _NewPuceKiosqueScreenState extends State<NewPuceKiosqueScreen> {
                       },
                     ),
                     const SizedBox(height: 16),
-                    _buildTextField("N° Phone", phoneController, keyboardType: TextInputType.phone),
-                    _buildTextField("Nom", nameController, capitalization: TextCapitalization.sentences),
-                    _buildTextField("Prénoms", surnameController, capitalization: TextCapitalization.sentences),
+                    _buildTextField(
+                      "N° Phone",
+                      phoneController,
+                      keyboardType: TextInputType.phone,
+                    ),
+                    _buildTextField(
+                      "Nom",
+                      nameController,
+                      capitalization: TextCapitalization.sentences,
+                    ),
+                    _buildTextField(
+                      "Prénoms",
+                      surnameController,
+                      capitalization: TextCapitalization.sentences,
+                    ),
                     if (_isEstudiantine()) _buildStudentFields(),
                     const SizedBox(height: 16),
                     if (useQRScanner) _buildQRScanner(),
@@ -202,13 +236,7 @@ class _NewPuceKiosqueScreenState extends State<NewPuceKiosqueScreen> {
   Widget _buildActionButtons() {
     return Obx(() {
       final isEditMode = controller.client.value?.id != null;
-      final isValid = phoneController.text.isNotEmpty &&
-          nameController.text.isNotEmpty &&
-          surnameController.text.isNotEmpty &&
-          controller.tagId.value.isNotEmpty &&
-          (!_isEstudiantine() ||
-              (paymentIdController.text.isNotEmpty &&
-                  expiryDateController.text.isNotEmpty));
+      final isValid = isFormValid;
 
       return Row(
         children: [
@@ -224,8 +252,9 @@ class _NewPuceKiosqueScreenState extends State<NewPuceKiosqueScreen> {
             onPressed: isValid
                 ? () => isEditMode ? updateClient() : saveClient()
                 : null,
-            backgroundColor:
-                isValid ? Coloors.primaryColor : Colors.grey.shade400,
+            backgroundColor: isValid
+                ? Coloors.primaryColor
+                : Colors.grey.shade400,
           ),
           const SizedBox(width: 8),
           _buildButton(
@@ -238,58 +267,67 @@ class _NewPuceKiosqueScreenState extends State<NewPuceKiosqueScreen> {
   }
 
   void updateClient() {
-    puceController.setInfosClientByPuce(
-      kiosqueId: controller.kiosque.value?.id ?? '',
-      phone: phoneController.text,
-      nom: nameController.text,
-      prenoms: surnameController.text,
-      tagId: controller.tagId.value,
-      numeroCarteEtudiant: paymentIdController.text,
-      dateExpiration: expiryDateController.text,
-      anneeAcademique:
-          "${_getCurrentAcademicYear()} - ${_getCurrentAcademicYear() + 1}",
-      agentId: storage.read('bt_user_id'),
-      missionKiosqueDetailId: controller.firstMissionData.value?.id ?? '',
-    ).then((value) {
-      if(value == true){
-        controller.newTag.value = "";
-        _resetForm();
-      } else {
-        Fluttertoast.showToast(msg: "Erreur lors de la modification des informations du client.");
-      }
-    });
+    puceController
+        .setInfosClientByPuce(
+          kiosqueId: controller.kiosque.value?.id ?? '',
+          phone: phoneController.text,
+          nom: nameController.text,
+          prenoms: surnameController.text,
+          tagId: controller.tagId.value,
+          numeroCarteEtudiant: paymentIdController.text,
+          dateExpiration: formatDate(expiryDateController.text),
+          anneeAcademique:
+              "${_getCurrentAcademicYear()} - ${_getCurrentAcademicYear() + 1}",
+          agentId: storage.read('bt_user_id'),
+          missionKiosqueDetailId: controller.firstMissionData.value?.id ?? '',
+        )
+        .then((value) {
+          if (value == true) {
+            controller.newTag.value = "";
+            _resetForm();
+          } else {
+            Fluttertoast.showToast(
+              msg: "Erreur lors de la modification des informations du client.",
+            );
+          }
+        });
   }
 
   String formatDate(String date) {
-  List<String> parts = date.split('/');
-  if (parts.length == 3) {
-    return '${parts[2]}-${parts[1]}-${parts[0]}';
-  } else {
-    throw FormatException("Invalid date format");
+    List<String> parts = date.split('/');
+    if (parts.length == 3) {
+      return '${parts[2]}-${parts[1]}-${parts[0]}';
+    } else {
+      throw FormatException("Invalid date format");
+    }
   }
-}
 
   void saveClient() {
-    puceController.saveClient(
-      kiosqueId: controller.kiosque.value?.id ?? '',
-      phone: phoneController.text,
-      nom: nameController.text,
-      prenoms: surnameController.text,
-      tagId: controller.tagId.value,
-      numeroCarteEtudiant: paymentIdController.text,
-      dateExpiration: formatDate(expiryDateController.text),
-      anneeAcademique:
-          "${_getCurrentAcademicYear()} - ${_getCurrentAcademicYear() + 1}",
-      agentId: storage.read('bt_user_id'),
-      missionKiosqueDetailId: controller.firstMissionData.value?.id ?? '',
-    ).then((value) {
-      if(value == true){
-        controller.newTag.value = "";
-        _resetForm();
-      } else {
-        Fluttertoast.showToast(msg: "Erreur lors de l'enregistrement des informations du client.");
-      }
-    });
+    puceController
+        .saveClient(
+          kiosqueId: controller.kiosque.value?.id ?? '',
+          phone: phoneController.text,
+          nom: nameController.text,
+          prenoms: surnameController.text,
+          tagId: controller.tagId.value,
+          numeroCarteEtudiant: paymentIdController.text,
+          dateExpiration: formatDate(expiryDateController.text),
+          anneeAcademique:
+              "${_getCurrentAcademicYear()} - ${_getCurrentAcademicYear() + 1}",
+          agentId: storage.read('bt_user_id'),
+          missionKiosqueDetailId: controller.firstMissionData.value?.id ?? '',
+        )
+        .then((value) {
+          if (value == true) {
+            controller.newTag.value = "";
+            _resetForm();
+          } else {
+            Fluttertoast.showToast(
+              msg:
+                  "Erreur lors de l'enregistrement des informations du client.",
+            );
+          }
+        });
   }
 
   Widget _buildButton({
@@ -324,8 +362,10 @@ class _NewPuceKiosqueScreenState extends State<NewPuceKiosqueScreen> {
       child: DropdownButtonFormField<TypeLigne>(
         value: value,
         items: items
-            .map((ligne) =>
-                DropdownMenuItem(value: ligne, child: Text(ligne.libelle)))
+            .map(
+              (ligne) =>
+                  DropdownMenuItem(value: ligne, child: Text(ligne.libelle)),
+            )
             .toList(),
         onChanged: onChanged,
         decoration: InputDecoration(
@@ -336,8 +376,38 @@ class _NewPuceKiosqueScreenState extends State<NewPuceKiosqueScreen> {
     );
   }
 
-  bool _isEstudiantine() =>
-      controller.selectedLigne.value?.libelle == "Estudiantine";
+  bool _isEstudiantine() => controller.selectedLigne.value?.id == "2";
+
+  void changeAcademicYear(value) {
+    setExpiryDateBounds(value);
+    if (value != null) {
+      // Initialiser avec la date maximale par défaut
+      expiryDateController.text =
+          "${maxExpiryDate!.day.toString().padLeft(2, '0')}/"
+          "${maxExpiryDate!.month.toString().padLeft(2, '0')}/"
+          "${maxExpiryDate!.year}";
+    }
+  }
+
+  dynamic setExpiryDateBounds(int value, {bool toSetState = true}) {
+    if (value != null) {
+      // Définir la date d'expiration minimale et maximale
+      final minDate = DateTime(value, 9, 30); // 30/09/YYYY
+      final maxDate = DateTime(value + 1, 9, 30); // 30/09/YYYY+1
+      if (toSetState) {
+        // Mettre à jour les limites pour le sélecteur de date
+        setState(() {
+          minExpiryDate = minDate;
+          maxExpiryDate = maxDate;
+          log("uuuuuu $minDate");
+        });
+        log("pppppp $minDate");
+      }
+
+      return {'min': minDate, 'max': maxDate};
+    }
+    return {'min': null, 'max': null};
+  }
 
   Widget _buildStudentFields() {
     final currentAcademicYear = _getCurrentAcademicYear();
@@ -346,60 +416,51 @@ class _NewPuceKiosqueScreenState extends State<NewPuceKiosqueScreen> {
       children: [
         _buildTextField("N° Identifiant de Paiement", paymentIdController),
         DropdownButtonFormField<int>(
-  value: currentAcademicYear,
-  items: _buildAcademicYearItems(),
-  onChanged: (value) {
-    if (value != null) {
-      // Définir la date d'expiration minimale et maximale
-      final minDate = DateTime(value, 9, 30); // 30/09/YYYY
-      final maxDate = DateTime(value + 1, 9, 30); // 30/09/YYYY+1
-
-      // Initialiser avec la date maximale par défaut
-      expiryDateController.text =
-          "${maxDate.day.toString().padLeft(2, '0')}/"
-          "${maxDate.month.toString().padLeft(2, '0')}/"
-          "${maxDate.year}";
-
-      // Mettre à jour les limites pour le sélecteur de date
-      setState(() {
-        minExpiryDate = minDate;
-        maxExpiryDate = maxDate;
-      });
-    }
-  },
-  decoration: InputDecoration(
-    labelText: "Année Académique",
-    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0)),
-  ),
-),
+          value: currentAcademicYear,
+          items: _buildAcademicYearItems(),
+          onChanged: changeAcademicYear,
+          decoration: InputDecoration(
+            labelText: "Année Académique",
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8.0),
+            ),
+          ),
+        ),
         const SizedBox(height: 16),
         TextFormField(
-  controller: expiryDateController,
-  readOnly: true, // Empêche l'entrée manuelle
-  decoration: InputDecoration(
-    labelText: "Date d'expiration",
-    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0)),
-    suffixIcon: Icon(Icons.calendar_today),
-  ),
-  onTap: () async {
-    if (minExpiryDate != null && maxExpiryDate != null) {
-      DateTime? pickedDate = await showDatePicker(
-        context: context,
-        initialDate: maxExpiryDate!, // Par défaut la date max
-        firstDate: minExpiryDate!, // Minimum : 30/09/YYYY
-        lastDate: maxExpiryDate!, // Maximum : 30/09/YYYY+1
-      );
+          controller: expiryDateController,
+          readOnly: true, // Empêche l'entrée manuelle
+          decoration: InputDecoration(
+            labelText: "Date d'expiration",
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8.0),
+            ),
+            suffixIcon: Icon(Icons.calendar_today),
+          ),
+          onTap: () async {
+            var mn = minExpiryDate;
+            var mx = maxExpiryDate;
+            if (minExpiryDate == null && maxExpiryDate == null) {
+              final x = setExpiryDateBounds(currentAcademicYear + 1);
+              mn = x["min"];
+              mx = x["max"];
+            }
 
-      if (pickedDate != null) {
-        expiryDateController.text =
-            "${pickedDate.day.toString().padLeft(2, '0')}/"
-            "${pickedDate.month.toString().padLeft(2, '0')}/"
-            "${pickedDate.year}";
-      }
-    }
-  },
-),
-        
+            DateTime? pickedDate = await showDatePicker(
+              context: context,
+              initialDate: mx!, // Par défaut la date max
+              firstDate: mn!, // Minimum : 30/09/YYYY
+              lastDate: mx!, // Maximum : 30/09/YYYY+1
+            );
+
+            if (pickedDate != null) {
+              expiryDateController.text =
+                  "${pickedDate.day.toString().padLeft(2, '0')}/"
+                  "${pickedDate.month.toString().padLeft(2, '0')}/"
+                  "${pickedDate.year}";
+            }
+          },
+        ),
       ],
     );
   }
@@ -419,8 +480,9 @@ class _NewPuceKiosqueScreenState extends State<NewPuceKiosqueScreen> {
           readOnly: true,
           decoration: InputDecoration(
             labelText: label,
-            border:
-                OutlineInputBorder(borderRadius: BorderRadius.circular(8.0)),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8.0),
+            ),
             suffixIcon: const Icon(Icons.calendar_today),
           ),
         ),
@@ -429,7 +491,9 @@ class _NewPuceKiosqueScreenState extends State<NewPuceKiosqueScreen> {
   }
 
   Future<DateTime?> _selectDate(
-      BuildContext context, String initialDateText) async {
+    BuildContext context,
+    String initialDateText,
+  ) async {
     DateTime initialDate = DateTime.now();
     if (initialDateText.isNotEmpty) {
       try {
@@ -470,9 +534,13 @@ class _NewPuceKiosqueScreenState extends State<NewPuceKiosqueScreen> {
     );
   }
 
-  Widget _buildTextField(String label, TextEditingController controller,
-      {TextInputType keyboardType = TextInputType.text,
-      bool readOnly = false, TextCapitalization capitalization = TextCapitalization.none}) {
+  Widget _buildTextField(
+    String label,
+    TextEditingController controller, {
+    TextInputType keyboardType = TextInputType.text,
+    bool readOnly = false,
+    TextCapitalization capitalization = TextCapitalization.none,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: TextField(
@@ -499,21 +567,42 @@ class _NewPuceKiosqueScreenState extends State<NewPuceKiosqueScreen> {
             QRView(key: qrKey, onQRViewCreated: _onQRViewCreated),
             if (isCameraPaused)
               const Center(
-                  child: Text("Toucher pour reprendre",
-                      style: TextStyle(color: Colors.white))),
+                child: Text(
+                  "Toucher pour reprendre",
+                  style: TextStyle(color: Colors.white),
+                ),
+              ),
           ],
         ),
       ),
     );
   }
 
+  void _fillOtherFieldsWhenClient() {
+    log(
+      "controller.client.value!.anneeAcademique  ${controller.client.value?.nom}",
+    );
+    final tpLgnId = controller.client.value!.anneeAcademique == "" ? "1" : "2";
+    controller.selectedLigne.value = controller.availableLignes
+        .firstWhereOrNull((tpLgn) => tpLgn.id == tpLgnId);
+    if (controller.client.value!.anneeAcademique != "") {
+      print("${controller.client.value!.anneeAcademique}");
+      final year = int.tryParse(
+        controller.client.value!.anneeAcademique!.trim().substring(0, 4),
+      );
+      setExpiryDateBounds(year!);
+    }
+  }
+
   void _onQRViewCreated(QRViewController qrController) {
     this.qrController = qrController;
     qrController.scannedDataStream.listen((scanData) {
       if (scanData.code != null) {
+        final thePrefix = "http://85.31.239.158:9090/qr_code/";
+        scanData.code!.replaceAll(thePrefix, "");
         if (!mounted) return;
         setState(() => isCameraPaused = true);
-        
+
         // Vérifier si le code QR correspond à une puce déjà connue
         if (controller.tagId.value == scanData.code) {
           Fluttertoast.showToast(msg: "Puce déjà scannée !");
@@ -521,7 +610,9 @@ class _NewPuceKiosqueScreenState extends State<NewPuceKiosqueScreen> {
         }
 
         Fluttertoast.showToast(msg: "QR Code détecté : ${scanData.code}");
-        controller.checkUserDetailsByQr(scanData.code!);
+        controller
+            .checkUserDetailsByQr(scanData.code!)
+            .then((value) => _fillOtherFieldsWhenClient());
       }
     });
   }
@@ -540,30 +631,29 @@ class _NewPuceKiosqueScreenState extends State<NewPuceKiosqueScreen> {
         await Future.delayed(Duration.zero);
 
         try {
-          var tag =
-              await FlutterNfcKit.poll(timeout: const Duration(seconds: 5));
+          var tag = await FlutterNfcKit.poll(
+            timeout: const Duration(seconds: 5),
+          );
 
           if (!_isRunning) return;
 
-          puceController.getPuceByTagId(tagId: controller.formatStringWithSpaces(tag.id, 2)).then((value){
-            if(value == false){
-              controller.newTag.value = "0";
-              return;
-        }});
-
           if (controller.tagId.value == tag.id) {
-            Fluttertoast.showToast(msg: "Puce déjà scannée !");
+            Fluttertoast.showToast(msg: "Puce déjà scannée ! ${tag.id}");
             await Future.delayed(const Duration(seconds: 1));
             continue;
           }
 
           controller.tagId.value = tag.id;
           String formattedTagId = controller.formatStringWithSpaces(tag.id, 2);
-          controller.newTag.value = formattedTagId;
-          controller.checkUserDetails(formattedTagId);
 
-          await Future.delayed(
-              const Duration(milliseconds: 500)); 
+          puceController.getPuceByTagId(tagId: formattedTagId).then((value) {
+            final newTagValue = (value == true) ? formattedTagId : "0";
+            controller
+                .checkUserDetails(newTagValue)
+                .then((value) => _fillOtherFieldsWhenClient());
+          });
+
+          await Future.delayed(const Duration(milliseconds: 500));
         } catch (e) {
           if (!_isRunning) return; // 🛑 Stop immédiat si on quitte la page
           log("Erreur NFC : $e");
@@ -583,6 +673,4 @@ class _NewPuceKiosqueScreenState extends State<NewPuceKiosqueScreen> {
     controller.newTag.value = "";
     super.dispose();
   }
-
-  
 }

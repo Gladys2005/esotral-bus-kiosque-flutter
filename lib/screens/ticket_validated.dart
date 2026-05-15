@@ -165,6 +165,6 @@ class ScanCard extends StatelessWidget {
     final formattedDate = "$year-$month-$day";
     final formattedTime = "$hour:$minute:$second";
 
-    return "$formattedDate|$formattedTime"; // Retourne les deux en une seule chaîne séparée par |
+    return "$formattedDate $formattedTime"; // Retourne les deux en une seule chaîne séparée par |
   }
 }

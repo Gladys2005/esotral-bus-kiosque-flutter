@@ -257,6 +257,7 @@ class ManagePuceScreen extends StatelessWidget {
   void _confirmAction(BuildContext context, String message, VoidCallback action) {
     showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (context) {
         return AlertDialog(
           title: const Text("Confirmation"),

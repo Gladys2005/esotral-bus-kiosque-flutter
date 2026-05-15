@@ -1,11 +1,8 @@
-import 'dart:convert';
 import 'dart:developer';
 
-import 'package:esotralticket/helpers/urls.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:http/http.dart' as http;
 
 class DouchetteIntroController extends GetxController {
   var isLoading = false.obs;
@@ -14,6 +11,25 @@ class DouchetteIntroController extends GetxController {
   var errorMessage = "".obs;
   var requestStatus = "".obs;
   final storage = GetStorage();
+
+  /// Méthode sécurisée pour afficher les snackbars
+  void _showSnackbar(String title, String message, {bool isError = true}) {
+    // Éviter les appels pendant le build
+    Future.microtask(() {
+      if (Get.context != null) {
+        Get.snackbar(
+          title,
+          message,
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: isError ? Colors.red : Colors.green,
+          colorText: Colors.white,
+          duration: const Duration(seconds: 2),
+        );
+      } else {
+        print('⚠️ Snackbar bloqué: $title - $message');
+      }
+    });
+  }
 
   /// Validates the input field for the Douchette number
   bool validateInput() {
@@ -26,80 +42,27 @@ class DouchetteIntroController extends GetxController {
   }
 
   /// Fetches Douchette data from the server
-  Future<void> getDouchette({
-    
-    required String numDouchette,
-  }) async {
+  Future<void> getDouchette({required String numDouchette}) async {
     isLoading(true); // Start loading
-    try {
-      // Build the URL with query parameters
-      final Uri uri = Uri.parse(Urls.getDouchette).replace(
-        queryParameters: {
-          "num_douchette": numDouchette,
-        },
-      );
 
-      // Make the POST request
-      final response = await http.post(
-        uri,
-        headers: {"Content-Type": "application/json"},
-      );
+    // MODE MOCK - À GARDER POUR LES TESTS
+    storage.erase();
+    storage.write('id', '22');
+    storage.write('centre_type', '1');
+    storage.write('centre_id', '22');
+    storage.write('mac_imprimante', '00:11:22:33:44:55');
+    storage.write('mac_douchette', '00:AA:BB:CC:DD:EE');
+    storage.write('num_serie', 'SN123456');
+    storage.write('num_douchette', numDouchette);
 
-      // Handle response
-      if (response.statusCode == 200) {
-        final Map<String, dynamic> data = json.decode(response.body);
+    log("✅ Douchette mockée enregistrée: $numDouchette");
+    requestStatus.value = 'Douchette N° $numDouchette bien enregistrée (mock)';
+    _showSnackbar('Succès', 'Douchette bien enregistrée', isError: false);
 
-        // Check if response contains valid data
-        if (data.containsKey('Data') &&
-            data['Data'] is List &&
-            data['Data'].isNotEmpty && data['Data'][0]['centre_type'] != '0') {
-          final douchetteData = data['Data'][0];
-
-
-          // Store relevant data in GetStorage
-          storage.erase();
-          storage.write('id', douchetteData['id']);
-          storage.write('centre_type', douchetteData['centre_type']);
-          storage.write('centre_id', douchetteData['centre_id']);
-          storage.write('mac_imprimante', douchetteData['mac_imprimante']);
-          storage.write('mac_douchette', douchetteData['mac_douchette']);
-          storage.write('num_serie', douchetteData['num_serie']);
-          storage.write('bus_id', douchetteData['bus_id']);
-          storage.write('num_douchette', douchetteData['num_douchette']);
-
-          log("${storage.read('num_douchette')}");
-
-          // Update request status
-          requestStatus.value =
-              'Douchette N° ${douchetteData['num_douchette']} bien enregistrée';
-        } else {
-          requestStatus.value =
-              'Aucune douchette trouvée avec l\'étiquette $numDouchette';
-        }
-      } else {
-        // Handle server-side errors
-        requestStatus.value =
-            'Échec de l\'enregistrement : ${response.statusCode}';
-        Get.snackbar(
-          'Erreur serveur',
-          'Impossible de traiter la demande. Code d\'erreur : ${response.statusCode}',
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
-        );
-      }
-    } catch (e) {
-      // Handle exceptions
-      requestStatus.value = 'Erreur: $e';
-      Get.snackbar(
-        'Erreur de connexion',
-        'Une erreur est survenue : $e',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
-    } finally {
-      isLoading(false); // Stop loading
-    }
+    Future.delayed(Duration(milliseconds: 500), () {
+      Get.offAllNamed('/login');
+    });
+    isLoading(false);
+    return;
   }
 }

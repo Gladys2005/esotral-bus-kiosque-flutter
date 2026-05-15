@@ -5,6 +5,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:volume_controller/volume_controller.dart';
 import '../helpers/urls.dart';
 import 'package:audioplayers/audioplayers.dart';
 
@@ -24,7 +25,15 @@ class ValidateTicketController extends GetxController {
   // var tagToPrint = ''.obs;
   final AudioPlayer audioPlayer = AudioPlayer();
 
-
+  Future<void> setMaxVolume() async{
+    // Optional: hide system volume UI
+    VolumeController.instance.showSystemUI = false;
+    // Set volume to max
+    await VolumeController.instance.setVolume(1.0);
+    // Check current volume
+    double currentVolume = await VolumeController.instance.getVolume();
+    print('Current volume: $currentVolume');
+  }
 
   Future<void> validTicket({
     required String codeQR,
@@ -32,6 +41,7 @@ class ValidateTicketController extends GetxController {
     required String missionDetailId,
   }) async {
     isLoading(true);
+    setMaxVolume();
     try {
       final baseUri = Uri.parse(Urls.validateTicket);
 
@@ -65,14 +75,14 @@ class ValidateTicketController extends GetxController {
           ticketsValidated.add(codeQR);
 
           // Fluttertoast.showToast(msg: data['Data'][0]['StatusMessage']);
-          responseMessage.value = "Ticket imprimé VALIDE";
+          responseMessage.value = "IMPRIMÉ";
           colorTag.value = true;
           await audioPlayer.play(AssetSource('audio/valide.wav'));
           await getTicketInfoByCourse(
               courseId: courseId,
               missionDetailId: missionDetailId); // Mise à jour
         } else {
-          responseMessage.value = "Ticket imprimé INVALIDE";
+          responseMessage.value = "IMPRIMÉ";
           colorTag.value = false;
           await audioPlayer.play(AssetSource('audio/invalide.wav'));
         }
@@ -102,6 +112,7 @@ class ValidateTicketController extends GetxController {
   required String missionDetailId,
 }) async {
   isLoading(true); // Activate loader
+  setMaxVolume();
   try {
     bool containSpace = tagId.contains(" ");
     final uri = Uri.parse(Urls.validateTicketNum).replace(
@@ -139,17 +150,17 @@ class ValidateTicketController extends GetxController {
       await audioPlayer.play(AssetSource('audio/invalide.wav'));
     } else if (firstItem.containsKey('id')) {
       if (firstItem['id'] == '') {
-        responseMessage.value = "Pas de ticket valide sur la puce du client";
+        responseMessage.value = "NUMERIQUE";
         colorTag.value = false;
 
         // Play the audio file for 'false'
         await audioPlayer.play(AssetSource('audio/invalide.wav'));
       } else {
-        responseMessage.value = "Ticket Numérique DETECTE et VALIDE";
+        responseMessage.value = "NUMÉRIQUE";
         colorTag.value = true;
 
         // Play the audio file for 'true'
-        await audioPlayer.play(AssetSource('audio/valide.mp3'));
+        await audioPlayer.play(AssetSource('audio/valide.wav'));
       }
     }
 

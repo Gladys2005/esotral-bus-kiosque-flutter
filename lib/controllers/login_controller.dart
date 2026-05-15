@@ -31,7 +31,7 @@ class LoginController extends GetxController {
     getBus();
   }
 
-  void clearInfo(){
+  void clearInfo() {
     codeAgent.value = "";
     password.value = "";
     isLoading.value = false;
@@ -75,13 +75,13 @@ class LoginController extends GetxController {
 
       Uri uri;
       if (centreType == '1') {
-        uri = Uri.parse(Urls.getBus).replace(
-          queryParameters: {"bus_id": centreId},
-        );
+        uri = Uri.parse(
+          Urls.getBus,
+        ).replace(queryParameters: {"bus_id": centreId});
       } else {
-        uri = Uri.parse(Urls.getKiosque).replace(
-          queryParameters: {"kiosque_id": centreId},
-        );
+        uri = Uri.parse(
+          Urls.getKiosque,
+        ).replace(queryParameters: {"kiosque_id": centreId});
       }
 
       final response = await http.post(
@@ -126,10 +126,7 @@ class LoginController extends GetxController {
       }
     } catch (e, stackTrace) {
       requestStatus.value = 'Erreur : $e';
-      showSnackbar(
-        'Erreur de connexion',
-        'Une erreur est survenue : $e',
-      );
+      showSnackbar('Erreur de connexion', 'Une erreur est survenue : $e');
       print('Error: $e');
       print('StackTrace: $stackTrace');
     } finally {
@@ -154,7 +151,7 @@ class LoginController extends GetxController {
         queryParameters: {
           "login": login,
           "password": password,
-          "num_douchette": numDouchette
+          "num_douchette": numDouchette,
         },
       );
       final response = await http.post(
@@ -163,43 +160,60 @@ class LoginController extends GetxController {
       );
 
       if (response.statusCode == 200) {
-        final Map<String, dynamic> data = json.decode(response.body);
+        final dynamic decodedData = json.decode(response.body);
 
-        if (data['Data'] is List && data['Data'].isNotEmpty) {
-          final myData = data['Data'][0];
-          final centreType = storage.read('centre_type');
-          storage.write('user_name', "${myData['nom']} ${myData['prenoms']}");
+        // L'API C# retourne { "Data": [...] }
+        if (decodedData is Map<String, dynamic> &&
+            decodedData.containsKey('Data')) {
+          final dynamic dataField = decodedData['Data'];
 
-          if (centreType == '1' && myData['type'] == '1') {
-            storage.write('user_id', myData['id']);
-            storage.write('sotral_id', myData['id_sotral']);
-            storage.write('nom', myData['nom']);
-            storage.write('prenoms', myData['prenoms']);
-            storage.write('login', myData['login']);
-            storage.write('type', myData['type']);
-            storage.write('puce', myData['puce']);
-            Get.offAll(() => DashboardScreen());
-          } else if (centreType == '2' && myData['type'] == '4') {
-            storage.write('bt_user_id', myData['id']);
-            storage.write('bt_sotral_id', myData['id_sotral']);
-            storage.write('bt_nom', myData['nom']);
-            storage.write('bt_prenoms', myData['prenoms']);
-            storage.write('bt_login', myData['login']);
-            storage.write('type', myData['type']);
-            storage.write('puce', myData['puce']);
-            Get.offAll(() => DashScreenKiosque());
-          } else {
-            showSnackbar(
-              'Erreur de connexion',
-              'Code Agent et mot de passe invalides.',
-            );
+          if (dataField is List && dataField.isNotEmpty) {
+            final myData = dataField[0] as Map<String, dynamic>;
+            final centreType = storage.read('centre_type');
+            storage.write('user_name', "${myData['nom']} ${myData['prenoms']}");
+
+            if (centreType == '1' && myData['type'] == '1') {
+              storage.write('user_id', myData['id']);
+              storage.write('sotral_id', myData['id_sotral']);
+              storage.write('nom', myData['nom']);
+              storage.write('prenoms', myData['prenoms']);
+              storage.write('login', myData['login']);
+              storage.write('type', myData['type']);
+              storage.write('puce', myData['puce']);
+              Get.offAll(() => DashboardScreen());
+            } else if (centreType == '1' &&
+                (myData['type'] == '2' || myData['type'] == '3')) {
+              storage.write('user_id', myData['id']);
+              storage.write('sotral_id', myData['id_sotral']);
+              storage.write('nom', myData['nom']);
+              storage.write('prenoms', myData['prenoms']);
+              storage.write('login', myData['login']);
+              storage.write('type', myData['type']);
+              storage.write('puce', myData['puce']);
+              Get.offAllNamed('/dashboard-controleur');
+            } else if (centreType == '2' && myData['type'] == '4') {
+              storage.write('bt_user_id', myData['id']);
+              storage.write('bt_sotral_id', myData['id_sotral']);
+              storage.write('bt_nom', myData['nom']);
+              storage.write('bt_prenoms', myData['prenoms']);
+              storage.write('bt_login', myData['login']);
+              storage.write('type', myData['type']);
+              storage.write('puce', myData['puce']);
+              Get.offAll(() => DashScreenKiosque());
+            } else {
+              showSnackbar(
+                'Erreur de connexion',
+                'Code Agent et mot de passe invalides.',
+              );
+            }
+            return;
           }
-        } else {
-          showSnackbar(
-            'Erreur de connexion',
-            'Identifiants incorrects ou utilisateur non trouvé.',
-          );
         }
+
+        showSnackbar(
+          'Erreur de connexion',
+          'Identifiants incorrects ou utilisateur non trouvé.',
+        );
       } else {
         showSnackbar(
           'Erreur serveur',
@@ -207,10 +221,8 @@ class LoginController extends GetxController {
         );
       }
     } catch (e) {
-      showSnackbar(
-        'Erreur de connexion',
-        'Une erreur est survenue : $e',
-      );
+      print('❌ Erreur API login: $e');
+      showSnackbar('Erreur de connexion', 'Une erreur est survenue : $e');
     } finally {
       isLoading(false);
     }

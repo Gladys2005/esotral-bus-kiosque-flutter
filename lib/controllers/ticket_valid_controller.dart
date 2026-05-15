@@ -32,9 +32,11 @@ class TicketValidController extends GetxController {
         final data = json.decode(response.body);
 
         if (data['Data'] is List && data['Data'].isNotEmpty) {
-          scans.value = (data['Data'] as List)
+           List<ScanDetails> laListe = (data['Data'] as List)
               .map((json) => ScanDetails.fromJson(json))
               .toList();
+           laListe.sort((scnA, scnB) => (scnB.dateheureScan ?? '').compareTo((scnA.dateheureScan ?? '')));
+          scans.value = laListe;
         } else {
           scans.clear();
         }

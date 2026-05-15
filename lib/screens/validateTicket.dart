@@ -8,6 +8,7 @@ import 'package:esotralticket/screens/vente_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:flutter_nfc_kit/flutter_nfc_kit.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:qr_code_scanner_plus/qr_code_scanner_plus.dart';
 import 'package:get/get.dart';
 
@@ -72,7 +73,7 @@ class _QRScanScreenState extends State<QRScanScreen> {
       body: Column(
         children: [
           Expanded(
-            flex: 5,
+            flex: 7,
             child: QRView(
               key: qrKey,
               onQRViewCreated: _onQRViewCreated,
@@ -86,7 +87,7 @@ class _QRScanScreenState extends State<QRScanScreen> {
             ),
           ),
           Expanded(
-            flex: 3,
+            flex: 8,
             child: _buildBottomSection(context),
           ),
         ],
@@ -113,9 +114,9 @@ class _QRScanScreenState extends State<QRScanScreen> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           _buildResultSection(),
-          const Divider(height: 20, thickness: 1),
+          const Divider(height: 10, thickness: 1),
           _buildCounters(),
-          controller.firstMissionData.value!.typeLigne != "2"? _buildVenteButton():Container(),
+          controller.firstMissionData.value!.typeLigne != "2"? _buildVenteButton(): Container(),
         ],
       ),
     );
@@ -153,24 +154,50 @@ class _QRScanScreenState extends State<QRScanScreen> {
     return Obx(() {
       return Column(
         children: [
-          const Text(
-            'Validation de ticket',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Colors.black,
-            ),
-          ),
           const SizedBox(height: 10),
-          Text(
-            validateController.responseMessage.value,
-            style: TextStyle(
-              fontSize: 24,
-              color:
-                  validateController.colorTag.value ? Colors.green : Colors.red,
-            ),
-            textAlign: TextAlign.center,
-          ),
+          ((validateController.responseMessage??"") == "")
+          ? Container()
+          : Container(
+                padding: EdgeInsetsGeometry.symmetric(vertical: 10.0, horizontal: 30.0),
+                color: validateController.colorTag.value ? Colors.green.shade400 : Colors.red.shade400,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                  LayoutBuilder(
+                    builder: (context, constrants){
+                      return Container(
+                        width: constrants.maxWidth * 0.9,
+                        child: Text(
+                            validateController.responseMessage.value,
+                            style: TextStyle(
+                              fontSize: 24,
+                              color: Colors.white,
+                            ),
+                            textAlign: TextAlign.center,
+                          )
+                      );
+                    }
+                  ),
+                  LayoutBuilder(
+                    builder: (context, constraints){
+                      return SizedBox(
+                        width: constraints.maxWidth * 0.4,
+                        child: Center(
+                          child: FaIcon(
+                            validateController.colorTag.value
+                                ? FontAwesomeIcons.check
+                                : FontAwesomeIcons.xmark,
+                            size: constraints.maxWidth * 0.4,
+                            color: Colors.white,
+                          )
+                        ),
+                      );
+                    },
+                  ),
+                  ],
+                )
+            )
         ],
       );
     });
@@ -181,9 +208,9 @@ class _QRScanScreenState extends State<QRScanScreen> {
       return Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _buildCounter('Tickets Imprimés Validés',
+          _buildCounter('Imprimés Validés',
               validateController.ticketsImprimesValides.value),
-          _buildCounter('Tickets Numériques Validés',
+          _buildCounter('Numériques Validés',
               validateController.ticketsNumeriquesValides.value),
         ],
       );
@@ -215,9 +242,61 @@ class _QRScanScreenState extends State<QRScanScreen> {
     );
   }
 
+  void _onQRViewCreated_(QRViewController qrController) {
+    qrController.scannedDataStream.listen((scanData) async {
+      if (scanData.code == null) return;
+
+      await qrController.pauseCamera(); // Stoppe le flux temporairement
+
+      final thePrefix = "http://85.31.239.158:9090/qr_code/";
+      final cleanedCode = scanData.code!.replaceAll(thePrefix, "");
+
+      if (scanData.code == _lastScannedCode) {
+        if (_isDialogOpen) {
+          await qrController.resumeCamera(); // 🔄 Reprend si on ne traite pas
+          return;
+        }
+
+        _isDialogOpen = true;
+        bool rescan = await _askUserForRescan();
+        _isDialogOpen = false;
+
+        if (!rescan) {
+          await qrController.resumeCamera();
+          return;
+        }
+      }
+
+      _lastScannedCode = scanData.code;
+      _qrStreamController.add(scanData.code!);
+
+      try {
+        String tagId = await controller.getTagId(numeroPuce: scanData.code!);
+
+        if (tagId != "0") {
+          await validateController.validTicketNum(
+            tagId: tagId,
+            courseId: controller.course.value?.id.toString() ?? '',
+            missionDetailId: controller.course.value?.missionBusDetailId.toString() ?? '',
+          );
+        } else {
+          await _validateQRCode(scanData.code!);
+        }
+      } catch (e, stackTrace) {
+        log("Erreur lors de la validation QR : $e", error: e, stackTrace: stackTrace);
+      }
+
+      await qrController.resumeCamera(); //  Reprend après traitement
+    });
+  }
+
+
   void _onQRViewCreated(QRViewController qrController) {
+    print("_onQRView");
   qrController.scannedDataStream.listen((scanData) async {
     if (scanData.code == null) return;
+    final thePrefix = "http://85.31.239.158:9090/qr_code/";
+    scanData.code!.replaceAll(thePrefix, "");
 
     // Évite la répétition du dernier scan
     if (scanData.code == _lastScannedCode) {
@@ -322,6 +401,7 @@ class _QRScanScreenState extends State<QRScanScreen> {
   Future<bool> _askUserForRescan() async {
     return await showDialog<bool>(
           context: Get.context!,
+          barrierDismissible: false,
           builder: (context) => AlertDialog(
             title: const Text("Rescanner ?"),
             content: const Text(

@@ -2,8 +2,10 @@ import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 
+import 'package:audioplayers/audioplayers.dart';
 import 'package:esotralticket/helpers/urls.dart';
 import 'package:esotralticket/models/bus_data.dart';
+import 'package:esotralticket/models/client.dart';
 import 'package:esotralticket/models/course.dart';
 import 'package:esotralticket/models/mission.dart';
 import 'package:esotralticket/models/participant.dart';
@@ -16,6 +18,7 @@ import 'package:ftpconnect/ftpconnect.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:volume_controller/volume_controller.dart';
 
 class ControlController extends GetxController {
   final storage = GetStorage();
@@ -48,6 +51,64 @@ class ControlController extends GetxController {
   var availableLignes = <TypeLigne>[].obs;
   Rxn<TypeLigne> selectedLigne = Rxn<TypeLigne>();
   var toolScanned = 0.obs;
+
+  var fraudeCodeQr = "".obs;
+  var fraudeTagId = "".obs;
+  var fraudeClient = Rxn<Client>();
+
+
+  Future<void> setFraudeur(String codeQr, String tagId) async{
+    final newTagId = (codeQr.isEmpty) ? tagId : "";
+    fraudeCodeQr.value = codeQr;
+    fraudeTagId.value = tagId;
+    checkUserDetails(tagId);
+  }
+
+  Future<bool> checkUserDetails(String tagId) async {
+    try {
+      final url =
+      Uri.parse("${Urls.getUserInfoByPuce}?numero_puce=&tag_id=$tagId");
+
+      final response = await http.post(url);
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> data = json.decode(response.body);
+        print("tagId = $tagId getUserInfoByPuce ${data}");
+
+        if (data['Data'] is List && data['Data'].isNotEmpty) {
+          Fluttertoast.showToast(msg: data['Data'].toString());
+          print("getUserInfoByPuce ${data['Data'][0]}");
+          fraudeClient.value = Client.fromJson(data['Data'][0]);
+          // numeroTelephone.value = client.value?.numeroPhone ?? '';
+          return true;
+
+        } else {
+          fraudeClient.value = Client();
+          return false;
+          // numeroTelephone.value = '';
+        }
+      } else {
+        // Handle non-200 status codes
+        throw Exception("Failed to fetch user details: ${response.statusCode}");
+      }
+    } catch (e) {
+      // Log the error and handle it
+      print("Error fetching user details: $e");
+      return false;
+    }
+  }
+
+
+  final AudioPlayer audioPlayer = AudioPlayer();
+
+  Future<void> setMaxVolume() async{
+    // Optional: hide system volume UI
+    VolumeController.instance.showSystemUI = false;
+    // Set volume to max
+    await VolumeController.instance.setVolume(1.0);
+    // Check current volume
+    double currentVolume = await VolumeController.instance.getVolume();
+    print('Current volume: $currentVolume');
+  }
 
 
   @override
@@ -187,10 +248,10 @@ class ControlController extends GetxController {
         if (data['Data'] is List && data['Data'].isNotEmpty) {
           bus.value = BusData.fromJson(data['Data'][0]);
           requestStatus.value = 'Bus récupéré avec succès.';
-          badColor.value = true;
+          badColor.value = false;
         } else {
           requestStatus.value = 'Aucune donnée valide pour le bus.';
-          badColor.value = false;
+          badColor.value = true;
         }
         log(requestStatus.value);
       },
@@ -259,6 +320,8 @@ class ControlController extends GetxController {
   }
 
   Future<void> getControlTicketNum({required String tagId, required String courseId, required String agentId}) async {
+
+    setMaxVolume();
     await _makeHttpRequest(
       uri: Uri.parse(Urls.controlTicketNum).replace(
         queryParameters: 
@@ -269,16 +332,19 @@ class ControlController extends GetxController {
             "agent_id": agentId
           },
       ),
-      onSuccess: (data) {
+
+      onSuccess: (data) async {
         if (data['Data'] is List && data['Data'].isNotEmpty && data['Data'][0]['StatusCode'] == '200') {
-          Fluttertoast.showToast(msg: "Ticket validé avec succès.");
+          Fluttertoast.showToast(msg: "Ticket contrôlé avec succès.");
           responseMessage.value = "Ticket numérique approuvé";
-          badColor.value = true;
+          badColor.value = false;
+          await audioPlayer.play(AssetSource('audio/valide.wav'));
           getTicketInfoByCourse(courseId: courseId, missionDetailId: firstMissionData.value!.id!);
         } else {
           Fluttertoast.showToast(msg: "${data['Data'][0]['StatusMessage']}");
           responseMessage.value = "Pas de ticket validé à cette course";
-          badColor.value = false;
+          await audioPlayer.play(AssetSource('audio/invalide.wav'));
+          badColor.value = true;
         }
         log(requestStatus.value);
       },
@@ -295,14 +361,18 @@ class ControlController extends GetxController {
             "agent_id": agentId,
           },
       ),
-      onSuccess: (data) {
+      onSuccess: (data) async {
         if (data['Data'] is List && data['Data'].isNotEmpty && data['Data'][0]['StatusCode'] == '200') {
           Fluttertoast.showToast(msg: "${data['Data'][0]['StatusMessage']}");
           getTicketInfoByCourse(courseId: courseId, missionDetailId: firstMissionData.value!.id!);
           responseMessage.value = "Ticket imprimé approuvé";
+          badColor.value = false;
+          await audioPlayer.play(AssetSource('audio/valide.wav'));
         } else {
           Fluttertoast.showToast(msg: "${data['Data'][0]['StatusMessage']}");
           responseMessage.value = "Ticket imprimé invalide";
+          badColor.value = true;
+          await audioPlayer.play(AssetSource('audio/invalide.wav'));
         }
         log(responseMessage.value);
       },

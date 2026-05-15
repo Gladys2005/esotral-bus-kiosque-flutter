@@ -6,6 +6,7 @@ import 'package:esotralticket/models/bus_data.dart';
 import 'package:esotralticket/models/course.dart';
 import 'package:esotralticket/models/mission.dart';
 import 'package:esotralticket/models/participant.dart';
+import 'package:esotralticket/models/rapportMission.dart';
 import 'package:esotralticket/screens/action_screen.dart';
 import 'package:esotralticket/screens/dashboard_screen.dart';
 import 'package:esotralticket/screens/intro_screen.dart';
@@ -32,6 +33,7 @@ class DashController extends GetxController {
   var participants = Rxn<Participant>();
   var isAuthorized = true.obs;
   var enteredKilometer = "".obs;
+  var userRole = "".obs;
 
   void updateKilometer(String value) {
     enteredKilometer.value = value;
@@ -39,6 +41,17 @@ class DashController extends GetxController {
 
   void checkAuthorization() {
     final userId = storage.read("user_id");
+    final userType = storage.read("type");
+
+    // Vérifier si c'est un contrôleur (type '2' ou '3')
+    if (userType == '2' || userType == '3') {
+      isAuthorized.value = true;
+      userRole.value = 'controleur';
+      // Rediriger vers le dashboard contrôleur
+      Get.offAllNamed('/dashboard-controleur');
+      return;
+    }
+
     if (userId == null || participants.value == null) {
       isAuthorized.value = false;
       return;
@@ -56,13 +69,12 @@ class DashController extends GetxController {
   Future<String> getTagId({required String? numeroPuce}) async {
     String result = "0";
     await _makeHttpRequest(
-      uri: Uri.parse(Urls.getTagId).replace(
-        queryParameters: {"numero_puce": numeroPuce},
-      ),
+      uri: Uri.parse(
+        Urls.getTagId,
+      ).replace(queryParameters: {"numero_puce": numeroPuce}),
       onSuccess: (data) {
         log("$data");
-        if (data['Data'] is List &&
-            data['Data'].isNotEmpty) {
+        if (data['Data'] is List && data['Data'].isNotEmpty) {
           result = data['Data'][0]['tag_id'];
         } else {
           result = "0";
@@ -88,10 +100,7 @@ class DashController extends GetxController {
   Future<void> fetchBusAndMissionData({required String busId}) async {
     firstMissionData.value = null;
     course.value = null;
-    await Future.wait([
-      getBus(busId: busId),
-      fetchFirstMission(busId: busId),
-    ]);
+    await Future.wait([getBus(busId: busId), fetchFirstMission(busId: busId)]);
   }
 
   Future<void> getBus({required String busId}) async {
@@ -111,7 +120,9 @@ class DashController extends GetxController {
 
   Future<void> fetchFirstMission({required String busId}) async {
     await _makeHttpRequest(
-      uri: Uri.parse(Urls.firstmission).replace(queryParameters: {"bus_id": busId}),
+      uri: Uri.parse(
+        Urls.firstmission,
+      ).replace(queryParameters: {"bus_id": busId}),
       onSuccess: (data) async {
         if (data['Data'] is List && data['Data'].isNotEmpty) {
           firstMissionData.value = Mission.fromJson(data['Data'][0]);
@@ -131,13 +142,13 @@ class DashController extends GetxController {
 
   Future<void> getFirstCourse({required String missionBusDetailId}) async {
     await _makeHttpRequest(
-      uri: Uri.parse(Urls.getfirstcourse).replace(
-        queryParameters: {"mission_detail_id": missionBusDetailId},
-      ),
+      uri: Uri.parse(
+        Urls.getfirstcourse,
+      ).replace(queryParameters: {"mission_detail_id": missionBusDetailId}),
       onSuccess: (data) {
         if (data['Data'] is List && data['Data'].isNotEmpty) {
           course.value = Course.fromJson(data['Data'][0]);
-          if(course.value!.heureDebut != "") {
+          if (course.value!.heureDebut != "") {
             Get.off(() => ActionScreen());
           }
           requestStatus.value = 'Première course récupérée avec succès.';
@@ -151,9 +162,9 @@ class DashController extends GetxController {
 
   Future<void> getCourseParticipants({required String missionDetailId}) async {
     await _makeHttpRequest(
-      uri: Uri.parse(Urls.getcourseparticipants).replace(
-        queryParameters: {"mission_detail_id": missionDetailId},
-      ),
+      uri: Uri.parse(
+        Urls.getcourseparticipants,
+      ).replace(queryParameters: {"mission_detail_id": missionDetailId}),
       onSuccess: (data) {
         if (data['Data'] is List) {
           participants.value = Participant.fromJson(data['Data'][0]);
@@ -182,11 +193,12 @@ class DashController extends GetxController {
         },
       ),
       onSuccess: (data) {
-        if (data['Data'] is List ) {
+        if (data['Data'] is List) {
           requestStatus.value = 'Cours démarré avec succès.';
           Get.offAll(ActionScreen());
         } else {
-          requestStatus.value = 'Échec du démarrage du cours : ${data['message']}';
+          requestStatus.value =
+              'Échec du démarrage du cours : ${data['message']}';
         }
         log(requestStatus.value);
       },
@@ -194,75 +206,77 @@ class DashController extends GetxController {
   }
 
   Future<void> endCourse({
-  required DashController controller,
-  required String courseId,
-  required String km,
-}) async {
-  try {
-    controller.isLoading(true);
+    required DashController controller,
+    required String courseId,
+    required String km,
+  }) async {
+    try {
+      controller.isLoading(true);
 
-    // Construction de l'URI
-    final Uri uri = Uri.parse(Urls.endcourse).replace(
-      queryParameters: {
-        "course_id": courseId,
-        "km": km,
-        "mission_details_id": controller.firstMissionData.value!.id!,
-      },
-    );
+      // Construction de l'URI
+      final Uri uri = Uri.parse(Urls.endcourse).replace(
+        queryParameters: {
+          "course_id": courseId,
+          "km": km,
+          "mission_details_id": controller.firstMissionData.value!.id!,
+        },
+      );
 
-    // Envoi de la requête
-    final response = await http.post(
-      uri,
-      headers: {"Content-Type": "application/json"},
-    );
+      // Envoi de la requête
+      final response = await http.post(
+        uri,
+        headers: {"Content-Type": "application/json"},
+      );
 
-    if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
 
-      if (data['Data'] is List && data['Data'].isNotEmpty) {
-        if(data['Data'][0]['StatusCode'] == '200' && data['Data'][0]['StatusMessage'] == 'Update done') {
-          Get.snackbar(
-          "Succès",
-          "La course a été terminée avec succès.",
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.green,
-          colorText: Colors.white,
-        );
-        Get.off(() => DashboardScreen());
+        if (data['Data'] is List && data['Data'].isNotEmpty) {
+          if (data['Data'][0]['StatusCode'] == '200' &&
+              data['Data'][0]['StatusMessage'] == 'Update done') {
+            Get.snackbar(
+              "Succès",
+              "La course a été terminée avec succès.",
+              snackPosition: SnackPosition.BOTTOM,
+              backgroundColor: Colors.green,
+              colorText: Colors.white,
+            );
+            Get.off(() => DashboardScreen());
+          } else {
+            log(
+              "Une erreur est survenue : ${data['Data'][0]['StatusMessage']}",
+            );
+          }
         } else {
-          log("Une erreur est survenue : ${data['Data'][0]['StatusMessage']}");
+          Get.snackbar(
+            "Erreur",
+            "Échec de la fin de la course",
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: Colors.red,
+            colorText: Colors.white,
+          );
         }
       } else {
         Get.snackbar(
           "Erreur",
-          "Échec de la fin de la course",
+          "Erreur serveur : ${response.statusCode}",
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.red,
           colorText: Colors.white,
         );
       }
-    } else {
+    } catch (e) {
       Get.snackbar(
         "Erreur",
-        "Erreur serveur : ${response.statusCode}",
+        "Une erreur est survenue : $e",
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.red,
         colorText: Colors.white,
       );
+    } finally {
+      controller.isLoading(false);
     }
-  } catch (e) {
-    Get.snackbar(
-      "Erreur",
-      "Une erreur est survenue : $e",
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: Colors.red,
-      colorText: Colors.white,
-    );
-  } finally {
-    controller.isLoading(false);
   }
-}
-
 
   Future<void> _makeHttpRequest({
     required Uri uri,
@@ -322,7 +336,7 @@ class DashController extends GetxController {
     );
   }
 
-  void fullLogout(){
+  void fullLogout() {
     storage.erase();
     Get.offAll(IntroScreen());
   }

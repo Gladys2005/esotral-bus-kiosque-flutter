@@ -9,6 +9,7 @@ import 'package:esotralticket/screens/kiosques/vente_list.dart';
 import 'package:esotralticket/screens/kiosques/vente_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 
 class ActionScreenKiosque extends StatefulWidget {
   const ActionScreenKiosque({super.key});
@@ -234,6 +235,7 @@ class _ActionScreenKiosqueState extends State<ActionScreenKiosque> {
   void _showEndMissionDialog(BuildContext context, DashKiosqueController controller) {
     showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (context) {
         return AlertDialog(
           title: const Text("Finir la mission"),
@@ -324,6 +326,7 @@ class _ActionScreenKiosqueState extends State<ActionScreenKiosque> {
   void _showLogoutConfirmationDialog(BuildContext context) {
     showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (context) {
         return AlertDialog(
           title: const Text("Déconnexion"),

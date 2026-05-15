@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:developer';
 import 'package:esotralticket/models/client.dart';
+import 'package:esotralticket/models/resultat_payment.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -126,6 +127,7 @@ int? findAmountById(int nbre, String id){
       final url =
           Uri.parse("${Urls.getUserInfoByPuce}?numero_puce=&tag_id=$tagId");
 
+      log("checkUserDetails ${url.query}");
       final response = await http.post(url);
       if (response.statusCode == 200) {
         final Map<String, dynamic> data = json.decode(response.body);
@@ -276,6 +278,19 @@ int? findAmountById(int nbre, String id){
     if (response.statusCode == 200) {
       final data = json.decode(response.body);
       if (data['Data'] is List && data['Data'].isNotEmpty) {
+
+        final info = InfoAffVente(
+            clientName: "${client.value.nom} ${client.value.prenoms}",
+            montant: "${findAmountById(nombreTickets.toInt(), selectedLigne.value!.id)}",
+            nombreTickets: "${nombreTickets.value}",
+            typeLigne: "${findLibelleById(selectedLigne.value!.id)}",
+            nbrUsed: "${nbreUtiliser.value}",
+            typeTicket: selectedTypeTicket.value,
+            moyenPayment: selectedMoyenPaiement.value,
+            clientPhone: "${client.value.numeroPhone}",
+            clientNumeroPuce: "${client.value.numeroPuce}",
+            phonePayeur: numeroTelephone.value
+        );
         if (selectedTypeTicket.value == 'Imprimé') {
           if (selectedMoyenPaiement.value == 'Espèces') {
             // Typage explicite de ticketUUIDs en List<String>
@@ -293,9 +308,12 @@ int? findAmountById(int nbre, String id){
               "${nbreUtiliser.value}",
               selectedTypeTicket.value,
               selectedMoyenPaiement.value,
+              "${client.value.numeroPhone}",
+              "${client.value.numeroPuce}",
+              phonePayeur: numeroTelephone.value
             );
           } else {
-            _handleFloozIdentifier(data['Data'][0]['payment_ID']);
+            _handleFloozIdentifier(context, data['Data'][0]['payment_ID'], info);
           }
         } else if (selectedTypeTicket.value == 'Numérique') {
           if (selectedMoyenPaiement.value == 'Espèces') {
@@ -313,11 +331,13 @@ int? findAmountById(int nbre, String id){
               "${findLibelleById(selectedLigne.value!.id)}",
               "${nbreUtiliser.value}",
               selectedTypeTicket.value,
-              selectedMoyenPaiement.value
+              selectedMoyenPaiement.value,
+                "${client.value.numeroPhone}",
+                "${client.value.numeroPuce}",
+                phonePayeur: numeroTelephone.value
             );
           } else {
-            _handleFloozIdentifier(data['Data'][0]['payment_ID']);
-            
+            _handleFloozIdentifier(context, data['Data'][0]['payment_ID'], info);
           }
         }
       } else {
@@ -336,18 +356,38 @@ int? findAmountById(int nbre, String id){
     String typeLigne, 
     String nbrUsed,
     String typeTicket,
-    String moyenPayment
+    String moyenPayment,
+    String clientPhone,
+    String clientNumeroPuce,
+      {
+        String phonePayeur = "",
+        ResultatPmt? rsltPmt
+      }
   ) {
+    final blSuccess = (rsltPmt == null) ||
+        (switch(rsltPmt.cause){
+            ReliquatPaiement.pmtCause_VTEIMP => rsltPmt.rsltIMP.isNotEmpty,
+            ReliquatPaiement.pmtCause_VTENUM => rsltPmt.rsltNUM,
+            ReliquatPaiement.pmtCause_FRAUDE => rsltPmt.rsltFRD.montantRestant > -1,
+            _ => false
+            });
     showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text(
-            "Détails de la vente",
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
+          title: Container(
+            width: double.infinity,
+            alignment: Alignment.center,
+            color: (blSuccess) ? Colors.green : Colors.redAccent,
+            child: Text(
+              (blSuccess) ? "Détails de la vente" : "Échec de la vente",
+              style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white
+              ),
+            )
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -355,9 +395,14 @@ int? findAmountById(int nbre, String id){
             children: [
               if (client.value.nom != null)
                 Text(
-                  "Client : $clientName",
+                  "Client : $clientName\n\t Phone : $clientPhone\n\t N°Puce : $clientNumeroPuce",
                   style: const TextStyle(fontSize: 16),
                 ),
+              if (phonePayeur.isNotEmpty)
+              Text(
+                "N° Payeur : $phonePayeur",
+                style: const TextStyle(fontSize: 16),
+              ),
               Text(
                 "Montant : $montant F",
                 style: const TextStyle(fontSize: 16),
@@ -370,10 +415,11 @@ int? findAmountById(int nbre, String id){
                 "Type de ligne : $typeLigne",
                 style: const TextStyle(fontSize: 16),
               ),
-              // Text(
-              //   "Nombre à utiliser : $nbrUsed",
-              //   style: const TextStyle(fontSize: 16),
-              // ),
+              if (int.parse(nbrUsed) > 0)
+                Text(
+                  "Nombre à utiliser : $nbrUsed",
+                  style: const TextStyle(fontSize: 16),
+                ),
               Text(
                 "Type de ticket : $typeTicket",
                 style: const TextStyle(fontSize: 16),
@@ -401,13 +447,47 @@ int? findAmountById(int nbre, String id){
     );
   }
 
-  void _handleFloozIdentifier(String data) {
+  void _handleFloozIdentifier(BuildContext context, String data, InfoAffVente info) {
     final identifier = data;
     requestStatus.value = "Transaction initiée avec l'identifier : $identifier";
     Fluttertoast.showToast(
       msg: requestStatus.value,
       backgroundColor: Colors.green,
       textColor: Colors.white,
+    );
+    final tempsAttente = 50;
+    Future<ResultatPmt>.delayed(Duration(seconds: tempsAttente),
+            () async {
+        return await checkPayment(identifier: identifier);
+      }
+    ).then(
+      (rsltPmt) async {
+        if (rsltPmt.cause > 0) {
+          return rsltPmt;
+        } else {
+          return await Future<ResultatPmt>.delayed(Duration(seconds: tempsAttente),
+                  () async {
+                return await checkPayment(identifier: identifier);
+              });
+        }
+      }
+    ).then(
+        (rsltPmt) async {
+          print("handleFloozIdentifier ${rsltPmt.toString()}");
+          _showSuccessModal(context,
+              info.clientName,
+              info.montant,
+              info.nombreTickets,
+              info.typeLigne,
+              info.nbrUsed,
+              info.typeTicket,
+              info.moyenPayment,
+              info.clientPhone,
+              info.clientNumeroPuce,
+              phonePayeur: info.phonePayeur,
+              rsltPmt: rsltPmt
+          );
+        }
     );
   }
 
@@ -565,7 +645,10 @@ int? findAmountById(int nbre, String id){
   }
 
   void updateSelectedMoyenPaiement(String? value) {
-    selectedMoyenPaiement.value = value ?? '';
+    final newValue = (selectedTypeTicket.value == "Imprimé")
+        ? "Espèces"
+        : value;
+    selectedMoyenPaiement.value = newValue ?? '';
   }
 
   void updateNombreTickets(int value) {
@@ -767,4 +850,81 @@ int? findAmountById(int nbre, String id){
     }
     return chunks.join(' ');
   }
+
+  Future<ResultatPmt> checkPayment({
+    required String identifier,
+  }) async {
+    var cause = 0;
+    var rsltNum = false;
+    var rsltImp = List<String>.empty();
+    var rsltFrd = ReliquatPaiement(
+        montantRestant: -1,
+        montantARetourner: -1,
+        paymentID: -1);
+    try {
+      final baseUri = Uri.parse(Urls.getinfobypaymentid);
+
+      final uri = baseUri.replace(
+        queryParameters: {
+          "identifier": identifier,
+        },
+      );
+
+      final response = await http.post(
+        uri,
+        headers: {"Content-Type": "application/json"},
+      );
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        if (data['Data'] is List &&
+            data['Data'].isNotEmpty) {
+          print("pmtCause_VTENUM => ${(data['Data'] as List)[0].toString()}");
+          try{
+            cause = ReliquatPaiement.pmtCause_VTEIMP;
+            rsltImp = (data['Data'] as List)
+                .map((e) => e['value'].toString())
+                .where((value) => value != "null")
+                .toList();
+
+            if (rsltImp.isEmpty){
+                cause = ReliquatPaiement.pmtCause_VTENUM;
+                rsltNum = true;
+                for (var e in (data['Data'] as List)) {
+                  rsltNum = rsltNum && (e['StatusCode'].toString() == '200'
+                  && (e['StatusMessage'].toString()
+                      != "0 Tickte(s) crees"));
+                }
+            }
+          }  catch (eNum){
+            try{
+              cause = ReliquatPaiement.pmtCause_FRAUDE;
+              rsltFrd = ReliquatPaiement.fromJson((data['Data'] as List)[0]);
+            }  catch (eFrd){
+              cause = 0;
+            }
+          }
+        }
+      }
+    } catch (e) {
+      responseMessage.value = "Erreur: $e";
+    }
+      return ResultatPmt(
+          identifier: identifier,
+          cause: cause,
+          rsltIMP: rsltImp,
+          rsltNUM: rsltNum,
+          rsltFRD: rsltFrd,
+          servi: false);
+  }
+
+
+
+
+
+
+
 }
+
+
+

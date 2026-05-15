@@ -91,6 +91,7 @@ class NewMissionSetttings extends StatelessWidget {
   void _showStartMissionDialog(BuildContext context) {
     showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (context) {
         return AlertDialog(
           title: const Text("Démarrer la mission"),

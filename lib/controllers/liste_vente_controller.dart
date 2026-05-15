@@ -35,9 +35,11 @@ class ListeVenteController extends GetxController {
         final data = json.decode(response.body);
 
         if (data['Data'] is List && data['Data'].isNotEmpty) {
-          ventes.value = (data['Data'] as List)
+          List<ListeVente> laListe = (data['Data'] as List)
               .map((json) => ListeVente.fromJson(json))
               .toList();
+          laListe.sort((vteA, vteB) => (vteB.dateheureVente ?? '').compareTo((vteA.dateheureVente ?? '')));
+          ventes.value = laListe;
         } else {
           ventes.clear();
         }

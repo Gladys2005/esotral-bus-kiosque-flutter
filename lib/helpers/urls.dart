@@ -21,7 +21,8 @@ class Urls {
   static const controlTicketNum = "$baseUrl/controlticketnum";
   static const controlTicketImp = "$baseUrl/controlticket";
   static const getTicketInfos = "$baseUrl/getticketinfobycourse";
-  static const modificationInfoClientByPuce = "$baseUrl/modificationinfoclientbypuce";
+  static const modificationInfoClientByPuce =
+      "$baseUrl/modificationinfoclientbypuce";
   static const getuserinfobyphone = "$baseUrl/getuserinfobyphone";
   static const setphonenumber = "$baseUrl/setphonenumber";
   static const remplacementpuce = "$baseUrl/remplacementpuce";
@@ -33,16 +34,19 @@ class Urls {
   static const activationdesactivation = "$baseUrl/activationdesactivation";
   static const remplacerPuce = "$baseUrl/remplacerpuce";
 
-  static const getInfoByVenteTicketKiosque = "$baseUrl/getinfobyventeticketkiosque";
+  static const getInfoByVenteTicketKiosque =
+      "$baseUrl/getinfobyventeticketkiosque";
   static const getInfoByVenteTicketBus = "$baseUrl/getinfobyventeticket";
   static const getTagId = "$baseUrl/gettagid";
   static const getUserInfoByPuce = "$baseUrl/getuserinfobypuce";
   static const gettodaylistmissionbus = "$baseUrl/gettodaylistmissionbus";
-  static const gettodaylistmissionkiosque = "$baseUrl/gettodaylistmissionkiosque";
+  static const gettodaylistmissionkiosque =
+      "$baseUrl/gettodaylistmissionkiosque";
   static const gettodaylistcourses = "$baseUrl/gettodaylistcourses";
   static const getHistoVenteByMission = "$baseUrl/GetHistoVenteByMission";
   static const getListTicketValidation = "$baseUrl/GetListTicketValidation";
 
+  static const getinfobypaymentid = "$baseUrl/getinfobypaymentid";
   static const paymentNV = "$baseUrl/GetListpaiementsNonValides";
   static const sosRequest = "$baseUrl/InitReclamationPaiement";
   static const reclamations = "$baseUrl/ListeReclamations";

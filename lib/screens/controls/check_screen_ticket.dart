@@ -11,6 +11,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:qr_code_scanner_plus/qr_code_scanner_plus.dart';
 
+/// Écran de contrôle des tickets via QR Code et NFC
 class CheckScreen extends StatefulWidget {
   const CheckScreen({super.key});
 
@@ -19,45 +20,72 @@ class CheckScreen extends StatefulWidget {
 }
 
 class _CheckScreenState extends State<CheckScreen> {
+  // ==================== PROPRIÉTÉS ====================
   final GlobalKey qrKey = GlobalKey(debugLabel: 'QR');
-  final ControlController controlController = Get.find<ControlController>();
-  final GetStorage storage = GetStorage();
+  final ControlController _controlController = Get.find<ControlController>();
+  final GetStorage _storage = GetStorage();
 
-  QRViewController? qrController;
-  late StreamSubscription _nfcStreamSubscription;
+  QRViewController? _qrController;
+  StreamSubscription<NFCTag>? _nfcStreamSubscription;
 
-  String validationMessage = 'Aucun ticket scanné';
-  Color validationMessageColor = Colors.black;
-  final Set<String> scannedQrCodes = {}; // Stocker les QR codes scannés
-  final Set<String> scannedTagIds = {}; // Stocker les tags NFC scannés
+  // Sets pour éviter les scans en double
+  final Set<String> _scannedQrCodes = {};
+  final Set<String> _scannedNfcTags = {};
 
+  // État de scanning
+  bool _isProcessing = false;
+  Timer? _debounceTimer;
+
+  // ==================== CONSTANTES ====================
+  static const String _qrPrefix = "http://85.31.239.158:9090/qr_code/";
+  static const Duration _debounceDuration = Duration(milliseconds: 500);
+  static const Duration _nfcPollTimeout = Duration(seconds: 10);
+  static const Duration _nfcCooldown = Duration(seconds: 1);
+
+  // ==================== LIFECYCLE ====================
   @override
   void initState() {
     super.initState();
-    controlController.getTicketInfoByCourse(
-      courseId: controlController.course.value?.id ?? '',
-      missionDetailId: controlController.firstMissionData.value?.id ?? '',
-    );
-    _startNFCStream();
+    _initializeScreen();
   }
 
   @override
   void dispose() {
-    qrController?.dispose();
-    _nfcStreamSubscription.cancel();
+    _cleanupResources();
     super.dispose();
   }
 
+  /// Initialisation de l'écran
+  Future<void> _initializeScreen() async {
+    await _loadTicketInfo();
+    await _initializeNFC();
+  }
+
+  /// Nettoyage des ressources
+  void _cleanupResources() {
+    _qrController?.dispose();
+    _nfcStreamSubscription?.cancel();
+    _debounceTimer?.cancel();
+  }
+
+  /// Chargement des informations de tickets
+  Future<void> _loadTicketInfo() async {
+    final courseId = _controlController.course.value?.id ?? '';
+    final missionDetailId = _controlController.firstMissionData.value?.id ?? '';
+
+    if (courseId.isNotEmpty && missionDetailId.isNotEmpty) {
+      await _controlController.getTicketInfoByCourse(
+        courseId: courseId,
+        missionDetailId: missionDetailId,
+      );
+    }
+  }
+
+  // ==================== BUILD ====================
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Contrôle de Tickets'),
-        backgroundColor: Coloors.primaryColor,
-        foregroundColor: Colors.white,
-        centerTitle: true,
-        actions: const [],
-      ),
+      appBar: _buildAppBar(),
       body: Column(
         children: [
           Expanded(
@@ -65,250 +93,414 @@ class _CheckScreenState extends State<CheckScreen> {
             child: _buildValidationMessage(),
           ),
           Expanded(
-            flex: 5,
-            child: QRView(
-              key: qrKey,
-              onQRViewCreated: _onQRViewCreated,
-              overlay: QrScannerOverlayShape(
-                borderColor: Colors.blueAccent,
-                borderRadius: 12,
-                borderLength: 24,
-                borderWidth: 8,
-                cutOutSize: MediaQuery.of(context).size.width * 0.8,
-              ),
-            ),
+            flex: 4,
+            child: _buildQRScanner(context),
           ),
           Expanded(
-            flex: 3,
-            child: Container(
-              padding: const EdgeInsets.all(16.0),
-              decoration: BoxDecoration(
-                color: Colors.grey[100],
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(16),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey.shade400,
-                    blurRadius: 8.0,
-                  ),
-                ],
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _buildResultSection(),
-                  const Divider(height: 20, thickness: 1),
-                  _buildCounters(),
-                ],
-              ),
-            ),
+            flex: 4,
+            child: _buildBottomPanel(),
           ),
         ],
       ),
     );
   }
 
+  /// AppBar personnalisé
+  PreferredSizeWidget _buildAppBar() {
+    return AppBar(
+      title: const Text('Contrôle de Tickets'),
+      backgroundColor: Coloors.primaryColor,
+      foregroundColor: Colors.white,
+      centerTitle: true,
+      elevation: 2,
+    );
+  }
+
+  /// Message de validation avec bouton de signalement
   Widget _buildValidationMessage() {
     return Obx(() {
       return Container(
         alignment: Alignment.center,
         padding: const EdgeInsets.all(8.0),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            controlController.badColor.value
-                ? ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                        backgroundColor: Coloors.primaryColor),
-                    onPressed: () => Get.to(const TakePhotoScreen()),
-                    child: const Text(
-                      "Signaler fraude",
-                      style: TextStyle(fontSize: 16, color: Colors.white),
-                    ))
-                : Container()
-          ],
-        ),
+        child: _controlController.badColor.value
+            ? ElevatedButton.icon(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Coloors.primaryColor,
+            padding: const EdgeInsets.symmetric(
+              horizontal: 24,
+              vertical: 12,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+          onPressed: () => Get.to(() =>   () => TakePhotoScreen(
+            typeTicket: _controlController.toolScanned.value == 1
+                ? 'imprimé'
+                : 'numérique',
+            codeQr: _scannedQrCodes.last ?? '',
+            tagId: _scannedNfcTags.last ?? '',
+          ),),
+          icon: const Icon(Icons.warning, color: Colors.white),
+          label: const Text(
+            "Signaler fraude",
+            style: TextStyle(fontSize: 16, color: Colors.white),
+          ),
+        )
+            : const SizedBox.shrink(),
       );
     });
   }
 
+  /// Scanner QR Code
+  Widget _buildQRScanner(BuildContext context) {
+    return QRView(
+      key: qrKey,
+      onQRViewCreated: _onQRViewCreated,
+      overlay: QrScannerOverlayShape(
+        borderColor: Coloors.primaryColor,
+        borderRadius: 12,
+        borderLength: 24,
+        borderWidth: 8,
+        cutOutSize: MediaQuery.of(context).size.width * 0.8,
+      ),
+    );
+  }
+
+  /// Panneau inférieur avec résultats et compteurs
+  Widget _buildBottomPanel() {
+    return Container(
+      padding: const EdgeInsets.all(16.0),
+      decoration: BoxDecoration(
+        color: Colors.grey[100],
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(16),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.shade300,
+            blurRadius: 8.0,
+            offset: const Offset(0, -2),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          _buildResultSection(),
+          const Divider(height: 20, thickness: 1),
+          _buildCounters(),
+        ],
+      ),
+    );
+  }
+
+  /// Section des résultats de scan
   Widget _buildResultSection() {
     return Obx(() {
+      final isBad = _controlController.badColor.value;
+      final message = _controlController.responseMessage.value;
+
       return Column(
         children: [
-          const Text(
-            'Résultat du scan',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Colors.black,
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                isBad ? Icons.cancel : Icons.check_circle,
+                color: isBad ? Colors.red : Colors.green,
+                size: 24,
+              ),
+              const SizedBox(width: 8),
+              const Text(
+                'Résultat du scan',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 10),
           Text(
-            controlController.responseMessage.value,
+            message,
             style: TextStyle(
-              fontSize: 22,
-              color: controlController.badColor.value == true
-                  ? Colors.red
-                  : Colors.green,
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+              color: isBad ? Colors.red : Colors.green,
             ),
+            textAlign: TextAlign.center,
           ),
         ],
       );
     });
   }
 
+  /// Compteurs de tickets
   Widget _buildCounters() {
     return Obx(() {
-        return Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _buildCounter('Tickets Imp. Controlés',
-                    controlController.nbTicketImpControles.value),
-                _buildCounter('Tickets Num. Controlés',
-                    controlController.nbTicketNumControles.value),
-              ],
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _buildCounter(
-                    'Fraudes Imp.', controlController.nbTicketImpFraude.value,
-                    color: Colors.red),
-                _buildCounter(
-                    'Fraudes Num.', controlController.nbTicketNumFraude.value,
-                    color: Colors.red),
-              ],
-            ),
-          ],
-        );
-      }
-    );
+      return Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _buildCounter(
+                'Tickets Imp.\nControlés',
+                _controlController.nbTicketImpControles.value,
+              ),
+              _buildCounter(
+                'Tickets Num.\nControlés',
+                _controlController.nbTicketNumControles.value,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _buildCounter(
+                'Fraudes Imp.',
+                _controlController.nbTicketImpFraude.value,
+                color: Colors.red,
+                icon: Icons.warning_amber,
+              ),
+              _buildCounter(
+                'Fraudes Num.',
+                _controlController.nbTicketNumFraude.value,
+                color: Colors.red,
+                icon: Icons.warning_amber,
+              ),
+            ],
+          ),
+        ],
+      );
+    });
   }
 
-  Widget _buildCounter(String label, int count,
-      {Color color = Colors.blueAccent}) {
+  /// Widget de compteur individuel
+  Widget _buildCounter(
+      String label,
+      int count, {
+        Color color = Colors.blueAccent,
+        IconData? icon,
+      }) {
     return Column(
       children: [
         Text(
-          "$label:",
+          label,
           style: const TextStyle(
-            fontSize: 14,
+            fontSize: 13,
             fontWeight: FontWeight.w500,
             color: Colors.black54,
           ),
           textAlign: TextAlign.center,
         ),
-        Text(
-          count.toString(),
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: color,
-          ),
+        const SizedBox(height: 4),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 18, color: color),
+              const SizedBox(width: 4),
+            ],
+            Text(
+              count.toString(),
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
+            ),
+          ],
         ),
       ],
     );
   }
 
-  void _onQRViewCreated(QRViewController qrController) {
-    this.qrController = qrController;
+  // ==================== QR CODE HANDLING ====================
 
-    qrController.scannedDataStream.listen((scanData) async {
-      final qrCode = scanData.code;
+  /// Callback lors de la création de la vue QR
+  void _onQRViewCreated(QRViewController controller) {
+    _qrController = controller;
+    _qrController?.scannedDataStream.listen(_handleQRScan);
+  }
 
-      if (qrCode == null || scannedQrCodes.contains(qrCode)) {
-        Fluttertoast.showToast(msg: "QR code déjà scanné ou invalide.");
-        return;
-      }
+  /// Gestion du scan QR Code avec debounce
+  Future<void> _handleQRScan(Barcode scanData) async {
+    if (_isProcessing) return;
 
-      scannedQrCodes.add(qrCode);
-      controlController.isLoading.value = true;
+    final qrCode = _cleanQRCode(scanData.code);
+    if (qrCode == null || !_validateQRCode(qrCode)) return;
 
-      try {
-        controlController.toolScanned.value = 1;
-        var tagId = await controlController.getTagId(numeroPuce: qrCode);
-
-        if (tagId != "0") {
-          await controlController.getControlTicketNum(
-            tagId: tagId,
-            courseId: controlController.course.value?.id ?? '',
-            agentId: storage.read('controller_id') ?? '',
-          );
-        } else {
-          await controlController.getControlTicketImp(
-            codeQr: qrCode,
-            courseId: controlController.course.value?.id ?? '',
-            agentId: storage.read('controller_id') ?? '',
-          );
-        }
-
-        await controlController.getTicketInfoByCourse(
-          courseId: controlController.course.value?.id ?? '',
-          missionDetailId: controlController.firstMissionData.value?.id ?? '',
-        );
-      } catch (e) {
-        controlController.responseMessage.value =
-            "Erreur lors de la validation : $e";
-      } finally {
-        controlController.isLoading.value = false;
-      }
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(_debounceDuration, () {
+      _processQRCode(qrCode);
     });
   }
 
-  // Méthode pour gérer les tags NFC scannés
-  void _startNFCStream() async {
-    bool isPaused = false;
-    bool isRunning = true;
+  /// Nettoyage du code QR
+  String? _cleanQRCode(String? code) {
+    if (code == null || code.isEmpty) return null;
+    return code.replaceAll(_qrPrefix, '').trim();
+  }
+
+  /// Validation du code QR
+  bool _validateQRCode(String qrCode) {
+    if (_scannedQrCodes.contains(qrCode)) {
+      _showToast("QR code déjà scanné");
+      return false;
+    }
+    return true;
+  }
+
+  /// Traitement du code QR
+  Future<void> _processQRCode(String qrCode) async {
+    if (_isProcessing) return;
+
+    _isProcessing = true;
+    _scannedQrCodes.add(qrCode);
+    _controlController.isLoading.value = true;
+    _controlController.toolScanned.value = 1;
 
     try {
-      var availability = await FlutterNfcKit.nfcAvailability;
+      final tagId = await _controlController.getTagId(numeroPuce: qrCode);
+
+      if (tagId != "0") {
+        await _processNumericTicket(tagId);
+      } else {
+        await _processPrintedTicket(qrCode);
+      }
+
+      await _loadTicketInfo();
+    } catch (e) {
+      _handleError("Erreur lors de la validation du QR", e);
+    } finally {
+      _controlController.isLoading.value = false;
+      _isProcessing = false;
+    }
+  }
+
+  // ==================== NFC HANDLING ====================
+
+  /// Initialisation du NFC
+  Future<void> _initializeNFC() async {
+    try {
+      final availability = await FlutterNfcKit.nfcAvailability;
+
       if (availability != NFCAvailability.available) {
-        Fluttertoast.showToast(msg: "NFC non disponible sur cet appareil");
+        _showToast("NFC non disponible sur cet appareil");
         return;
       }
 
-      while (isRunning) {
-        if (isPaused) {
-          await Future.delayed(const Duration(seconds: 1));
-          continue;
-        }
-
-        var tag = await FlutterNfcKit.poll(
-          timeout: const Duration(seconds: 10),
-          iosMultipleTagMessage:
-              "Plusieurs tags détectés. Veuillez en scanner un seul.",
-          iosAlertMessage: "Veuillez scanner un tag NFC.",
-        );
-
-        // if (scannedTagIds.contains(tag.id)) {
-        //   Fluttertoast.showToast(msg: "Tag NFC déjà scanné.");
-        //   continue;
-        // }
-
-        scannedTagIds.add(tag.id);
-        Fluttertoast.showToast(msg: "Tag NFC détecté : ${tag.id}");
-
-        controlController.isLoading.value = true;
-        controlController.toolScanned.value = 2;
-        await controlController.getControlTicketNum(
-          tagId: tag.id,
-          courseId: controlController.course.value?.id ?? '',
-          agentId: storage.read('controller_id') ?? '',
-        );
-
-        isPaused = true;
-        await Future.delayed(const Duration(seconds: 1));
-        isPaused = false;
-      }
+      _startNFCPolling();
     } catch (e) {
-      log("Erreur NFC : $e");
-      // Fluttertoast.showToast(msg: "Erreur NFC : $e");
+      log("Erreur d'initialisation NFC : $e");
     }
+  }
+
+  /// Démarrage du polling NFC
+  void _startNFCPolling() async {
+    bool isPaused = false;
+
+    while (mounted) {
+      if (isPaused || _isProcessing) {
+        await Future.delayed(_nfcCooldown);
+        continue;
+      }
+
+      try {
+        final tag = await FlutterNfcKit.poll(
+          timeout: _nfcPollTimeout,
+          iosMultipleTagMessage: "Plusieurs tags détectés. Veuillez en scanner un seul.",
+          iosAlertMessage: "Approchez votre carte NFC",
+        );
+
+        if (_validateNFCTag(tag.id)) {
+          await _processNFCTag(tag.id);
+          isPaused = true;
+          await Future.delayed(_nfcCooldown);
+          isPaused = false;
+        }
+      } catch (e) {
+        // Timeout normal ou erreur de polling
+        if (!e.toString().contains('timeout')) {
+          log("Erreur NFC : $e");
+        }
+        await Future.delayed(_nfcCooldown);
+      }
+    }
+  }
+
+  /// Validation du tag NFC
+  bool _validateNFCTag(String tagId) {
+    if (tagId.isEmpty) return false;
+    /*
+    if (_scannedNfcTags.contains(tagId)) {
+      _showToast("Tag NFC déjà scanné");
+      return false;
+    }
+    */
+    return true;
+  }
+
+  /// Traitement du tag NFC
+  Future<void> _processNFCTag(String tagId) async {
+    if (_isProcessing) return;
+
+    _isProcessing = true;
+    _scannedNfcTags.add(tagId);
+    _showToast("Tag NFC détecté");
+
+    _controlController.isLoading.value = true;
+    _controlController.toolScanned.value = 2;
+
+    try {
+      await _processNumericTicket(tagId);
+      await _loadTicketInfo();
+    } catch (e) {
+      _handleError("Erreur lors de la validation NFC", e);
+    } finally {
+      _controlController.isLoading.value = false;
+      _isProcessing = false;
+    }
+  }
+
+  // ==================== TICKET PROCESSING ====================
+
+  /// Traitement d'un ticket numérique
+  Future<void> _processNumericTicket(String tagId) async {
+    await _controlController.getControlTicketNum(
+      tagId: tagId,
+      courseId: _controlController.course.value?.id ?? '',
+      agentId: _storage.read('controller_id') ?? '',
+    );
+  }
+
+  /// Traitement d'un ticket imprimé
+  Future<void> _processPrintedTicket(String qrCode) async {
+    await _controlController.getControlTicketImp(
+      codeQr: qrCode,
+      courseId: _controlController.course.value?.id ?? '',
+      agentId: _storage.read('controller_id') ?? '',
+    );
+  }
+
+  // ==================== HELPER METHODS ====================
+
+  /// Affichage d'un toast
+  void _showToast(String message) {
+    Fluttertoast.showToast(
+      msg: message,
+      toastLength: Toast.LENGTH_SHORT,
+      gravity: ToastGravity.BOTTOM,
+    );
+  }
+
+  /// Gestion des erreurs
+  void _handleError(String context, dynamic error) {
+    log("$context : $error");
+    _controlController.responseMessage.value = "$context : ${error.toString()}";
+    _controlController.badColor.value = true;
   }
 }

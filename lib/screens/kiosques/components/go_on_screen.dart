@@ -5,6 +5,7 @@ import 'package:esotralticket/helpers/coloors.dart';
 import 'package:esotralticket/screens/kiosques/new_puce.dart';
 import 'package:esotralticket/screens/kiosques/puce_manage.dart';
 import 'package:esotralticket/screens/kiosques/vente_screen.dart';
+import 'package:intl/intl.dart';
 
 class GoOnScreen extends StatefulWidget {
   const GoOnScreen({super.key});
@@ -19,6 +20,7 @@ class _GoOnScreenState extends State<GoOnScreen> {
   @override
   void initState() {
     super.initState();
+    print("loading");
     Future.delayed(Duration.zero, () {
       controller.fetchAllNigga();
     });
@@ -29,14 +31,17 @@ class _GoOnScreenState extends State<GoOnScreen> {
     final kiosque = controller.kiosque.value;
     final mission = controller.firstMissionData.value;
 
-    return ListView(
+    return Obx(() =>
+    ListView(
       padding: const EdgeInsets.all(16.0),
       children: [
         _buildMissionDetails(kiosque?.nom ?? "Kiosque inconnu", mission),
         const SizedBox(height: 20),
+        _buildSmallRecap(controller),
+        const SizedBox(height: 20),
         _buildActionButton(
           label: "Vente de tickets",
-          onPressed: () => Get.to(const VenteKiosqueScreen()),
+          onPressed: () => Get.to(const VenteKiosqueScreen())?.then((value) => controller.fetchSmallRecap()),
         ),
         const SizedBox(height: 15),
         _buildActionButton(
@@ -55,6 +60,7 @@ class _GoOnScreenState extends State<GoOnScreen> {
           color: Colors.red,
         ),
       ],
+    )
     );
   }
 
@@ -84,6 +90,82 @@ class _GoOnScreenState extends State<GoOnScreen> {
     );
   }
 
+  Widget _buildSmallRecap(DashKiosqueController controller) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        _buildCard(
+            title: 'Nombre de tickets vendus',
+            count: '${int.parse(controller.infoNbSold.value?.nbTicketImpEspece??"0")
+                + int.parse(controller.infoNbSold.value?.nbTicketImpFlzmny??"0")
+                + int.parse(controller.infoNbSold.value?.nbTicketNumEspece??"0")
+                + int.parse(controller.infoNbSold.value?.nbTicketNumFlztmny??"0")}',
+            color: Coloors.primaryColor,
+            icon: Icons.numbers),
+        _buildCard(
+            title: 'Montants en Espèces',
+            count: '${NumberFormat.decimalPattern('fr-FR').format(
+                int.parse(controller.infoMtSold.value?.totalMontantTicketImp??"0")
+                    + int.parse(controller.infoMtSold.value?.totalMontantTicketNum??"0"))} FCFA',
+            color: Coloors.primaryColor,
+            icon : Icons.money,
+            valueSize: 20.0),
+      ],
+    );
+  }
+
+  Widget _buildCard({
+    required String title,
+    required String count,
+    required Color color,
+    required IconData icon,
+    double valueSize = 32}) {
+    return Expanded(
+      child: Card(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        elevation: 10,
+        shadowColor: color.withOpacity(0.4),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            gradient: LinearGradient(
+              colors: [color.withOpacity(0.3), color.withOpacity(0.1)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+          padding: const EdgeInsets.all(20.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 40, color: color.withOpacity(0.9)),
+              const SizedBox(height: 12),
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 10.0),
+              Text(
+                count,
+                style: TextStyle(
+                  fontSize: valueSize,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+
   Widget _buildActionButton({
     required String label,
     required VoidCallback onPressed,
@@ -110,6 +192,7 @@ class _GoOnScreenState extends State<GoOnScreen> {
   void _showEndMissionDialog(BuildContext context) {
     showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (context) {
         return AlertDialog(
           title: const Text("Finir la mission"),
